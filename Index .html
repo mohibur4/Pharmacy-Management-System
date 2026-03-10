@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PharmaPlus — Pharmacy Management System</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    fontFamily: { syne: ['Syne','sans-serif'], dm: ['DM Sans','sans-serif'] },
+    colors: {
+      brand: { 50:'#edfcf4',100:'#d3f7e4',300:'#72e1b2',400:'#3dcc92',500:'#1ab37a',600:'#0f9162',700:'#0c7450',800:'#0b5e42',900:'#0a4d37' },
+      dark: { 900:'#0a0f0d', 800:'#111a15', 700:'#172110', 600:'#1e2d1a' }
+    }
+  }}
+}
+</script>
+<style>
+*{box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#0a0f0d;color:#fff;margin:0}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:99px}
+.scrollbar-hide::-webkit-scrollbar{display:none}
+.scrollbar-hide{-ms-overflow-style:none;scrollbar-width:none}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:rgba(255,255,255,0.5);font-size:14px;font-weight:500;text-decoration:none;transition:all 0.15s ease;margin-bottom:2px;cursor:pointer;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.9)}
+.nav-item.active{background:rgba(26,179,122,0.15);color:#3dcc92}
+.page{display:none}.page.active{display:block}
+.stat-card{background:#111a15;border:1px solid rgba(255,255,255,0.05);border-radius:16px;padding:20px;transition:all 0.2s}
+.stat-card:hover{border-color:rgba(26,179,122,0.2);transform:translateY(-1px)}
+.chart-btn{padding:5px 14px;border-radius:8px;font-size:12px;font-weight:500;color:rgba(255,255,255,0.4);background:transparent;border:1px solid rgba(255,255,255,0.08);cursor:pointer;transition:all 0.15s}
+.chart-btn:hover{color:rgba(255,255,255,0.8)}
+.chart-btn.active{background:rgba(26,179,122,0.15);color:#3dcc92;border-color:rgba(26,179,122,0.3)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(8px);z-index:100;display:flex;align-items:center;justify-content:center}
+.modal-box{background:#111a15;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:28px;max-height:90vh;overflow-y:auto;animation:modalIn 0.2s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(0.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{text-align:left;padding:10px 14px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,255,255,0.3);border-bottom:1px solid rgba(255,255,255,0.05)}
+.data-table td{padding:12px 14px;font-size:13px;color:rgba(255,255,255,0.8);border-bottom:1px solid rgba(255,255,255,0.04)}
+.data-table tr:hover td{background:rgba(255,255,255,0.02)}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600}
+.badge-green{background:rgba(26,179,122,0.15);color:#3dcc92}
+.badge-red{background:rgba(239,68,68,0.15);color:#f87171}
+.badge-yellow{background:rgba(245,158,11,0.15);color:#fbbf24}
+.badge-blue{background:rgba(59,130,246,0.15);color:#60a5fa}
+.badge-purple{background:rgba(139,92,246,0.15);color:#a78bfa}
+.form-input{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px 14px;color:#fff;font-size:14px;font-family:'DM Sans',sans-serif;transition:border-color 0.15s;outline:none}
+.form-input:focus{border-color:rgba(26,179,122,0.5);background:rgba(26,179,122,0.05)}
+.form-input::placeholder{color:rgba(255,255,255,0.25)}
+.form-input option{background:#111a15;color:#fff}
+.form-label{display:block;font-size:12px;font-weight:600;color:rgba(255,255,255,0.5);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em}
+.btn-primary{background:#1ab37a;color:#fff;padding:10px 20px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all 0.15s;font-family:'DM Sans',sans-serif}
+.btn-primary:hover{background:#3dcc92}
+.btn-secondary{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.7);padding:10px 20px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;border:1px solid rgba(255,255,255,0.08);transition:all 0.15s;font-family:'DM Sans',sans-serif}
+.btn-secondary:hover{background:rgba(255,255,255,0.1)}
+.btn-danger{background:rgba(239,68,68,0.15);color:#f87171;padding:10px 20px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid rgba(239,68,68,0.2);transition:all 0.15s;font-family:'DM Sans',sans-serif}
+.btn-danger:hover{background:rgba(239,68,68,0.25)}
+.search-bar{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:9px 14px}
+.search-bar input{background:transparent;border:none;outline:none;color:#fff;font-size:14px;font-family:'DM Sans',sans-serif;width:200px}
+.search-bar input::placeholder{color:rgba(255,255,255,0.3)}
+.alert-item{padding:10px 12px;border-radius:10px;font-size:13px;border:1px solid}
+.alert-warning{background:rgba(245,158,11,0.08);border-color:rgba(245,158,11,0.2);color:#fbbf24}
+.alert-danger{background:rgba(239,68,68,0.08);border-color:rgba(239,68,68,0.2);color:#f87171}
+.alert-info{background:rgba(59,130,246,0.08);border-color:rgba(59,130,246,0.2);color:#60a5fa}
+.setting-toggle{position:relative;width:44px;height:24px;border-radius:99px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.1);cursor:pointer;transition:all 0.2s;flex-shrink:0}
+.setting-toggle.active{background:rgba(26,179,122,0.4);border-color:rgba(26,179,122,0.5)}
+.toggle-dot{position:absolute;top:3px;left:3px;width:16px;height:16px;background:rgba(255,255,255,0.4);border-radius:50%;transition:all 0.2s}
+.setting-toggle.active .toggle-dot{left:23px;background:#1ab37a}
+.ai-bubble strong{color:#fff;font-weight:700}
+.ai-bubble code{background:rgba(255,255,255,0.1);padding:2px 6px;border-radius:4px;color:#3dcc92;font-size:12px;font-family:monospace}
+</style>
+</head>
+<body class="font-dm">
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<div class="fixed left-0 top-0 h-full w-64 bg-dark-800 border-r border-white/5 z-40 flex flex-col">
+  <div class="p-6 border-b border-white/5">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 bg-brand-500 rounded-xl flex items-center justify-center">
+        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+      </div>
+      <div>
+        <div class="font-syne font-bold text-white text-lg leading-tight">PharmaPlus</div>
+        <div class="text-xs text-white/40">Management System</div>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 py-4 overflow-y-auto scrollbar-hide px-3">
+    <p class="text-xs text-white/30 font-syne uppercase tracking-widest px-3 mb-2">Main</p>
+    <button class="nav-item active" onclick="goTo('dashboard')">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+      Dashboard
+    </button>
+    <p class="text-xs text-white/30 font-syne uppercase tracking-widest px-3 mb-2 mt-4">Inventory</p>
+    <button class="nav-item" onclick="goTo('medicines')">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+      Medicines
+    </button>
+    <button class="nav-item" onclick="goTo('stock')">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+      Stock & Inventory
+    </button>
+    <p class="text-xs text-white/30 font-syne uppercase tracking-widest px-3 mb-2 mt-4">Commerce</p>
+    <button class="nav-item" onclick="goTo('sales')">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      Sales & Billing
+    </button>
+    <button class="nav-item" onclick="goTo('customers')">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      Customers
+    </button>
+    <button class="nav-item" onclick="goTo('suppliers')">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+      Suppliers
+    </button>
+    <p class="text-xs text-white/30 font-syne uppercase tracking-widest px-3 mb-2 mt-4">Intelligence</p>
+    <button class="nav-item" onclick="goTo('reports')">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      Reports & Analytics
+    </button>
+    <button class="nav-item" onclick="goTo('ai')">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v3"/></svg>
+      AI Assistant
+    </button>
+    <p class="text-xs text-white/30 font-syne uppercase tracking-widest px-3 mb-2 mt-4">System</p>
+    <button class="nav-item" onclick="goTo('security')">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+      Security
+    </button>
+  </nav>
+  <div class="p-4 border-t border-white/5">
+    <div class="flex items-center gap-3 px-2">
+      <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center text-xs font-syne font-bold">A</div>
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-medium text-white">Admin User</div>
+        <div class="text-xs text-white/40">Super Admin</div>
+      </div>
+      <div class="w-2 h-2 bg-brand-400 rounded-full"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+<div class="ml-64 min-h-screen">
+
+<!-- ─── TOP BAR ─── -->
+<header class="sticky top-0 z-30 bg-dark-900/90 backdrop-blur-xl border-b border-white/5 px-8 py-4 flex items-center justify-between">
+  <div>
+    <h1 id="pageTitle" class="font-syne font-bold text-xl text-white">Dashboard</h1>
+    <p id="pageSubtitle" class="text-sm text-white/40">Overview of your pharmacy</p>
+  </div>
+  <div class="flex items-center gap-3">
+    <div class="relative">
+      <button onclick="goTo('stock')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 transition relative">
+        <svg class="w-5 h-5 text-white/70" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+        <span id="alertDot" class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full hidden"></span>
+      </button>
+    </div>
+    <button onclick="goTo('sales')" class="px-4 py-2 bg-brand-500 hover:bg-brand-400 text-white text-sm font-medium rounded-xl transition flex items-center gap-2">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      New Sale
+    </button>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: DASHBOARD
+═══════════════════════════════════════════ -->
+<div id="page-dashboard" class="page active p-8">
+  <div class="grid grid-cols-4 gap-5 mb-8" id="dash-stats"></div>
+  <div class="grid grid-cols-3 gap-5 mb-8">
+    <div class="col-span-2 bg-dark-800 border border-white/5 rounded-2xl p-6">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="font-syne font-bold text-white">Sales Overview</h2>
+        <div class="flex gap-2">
+          <button onclick="dashChart('week')" id="dbc-week" class="chart-btn active">Week</button>
+          <button onclick="dashChart('month')" id="dbc-month" class="chart-btn">Month</button>
+        </div>
+      </div>
+      <canvas id="dashSalesChart" height="220"></canvas>
+    </div>
+    <div class="bg-dark-800 border border-white/5 rounded-2xl p-6">
+      <h2 class="font-syne font-bold text-white mb-4">⚠️ Alerts</h2>
+      <div id="dash-alerts" class="space-y-2 max-h-60 overflow-y-auto scrollbar-hide"></div>
+    </div>
+  </div>
+  <div class="grid grid-cols-2 gap-5">
+    <div class="bg-dark-800 border border-white/5 rounded-2xl p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-syne font-bold text-white">Recent Sales</h2>
+        <button onclick="goTo('sales')" class="text-xs text-brand-400 hover:text-brand-300">View all →</button>
+      </div>
+      <div id="dash-recent"></div>
+    </div>
+    <div class="bg-dark-800 border border-white/5 rounded-2xl p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-syne font-bold text-white">Stock Levels</h2>
+        <button onclick="goTo('stock')" class="text-xs text-brand-400 hover:text-brand-300">Manage →</button>
+      </div>
+      <div id="dash-stock"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: MEDICINES
+═══════════════════════════════════════════ -->
+<div id="page-medicines" class="page p-8">
+  <div class="flex items-center gap-3 mb-6 flex-wrap">
+    <div class="search-bar flex-1 max-w-xs">
+      <svg class="w-4 h-4 text-white/40 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
+      <input type="text" id="med-search" placeholder="Search medicines..." oninput="renderMedTable()"/>
+    </div>
+    <select id="med-cat-filter" class="form-input w-40 py-2" onchange="renderMedTable()">
+      <option value="">All Categories</option>
+      <option>Analgesic</option><option>Antibiotic</option><option>Antacid</option>
+      <option>Antidiabetic</option><option>Cardiovascular</option><option>Antihistamine</option>
+      <option>Vitamin</option><option>Supplement</option><option>Antifungal</option><option>Other</option>
+    </select>
+    <select id="med-stock-filter" class="form-input w-36 py-2" onchange="renderMedTable()">
+      <option value="">All Stock</option>
+      <option value="low">Low Stock</option>
+      <option value="out">Out of Stock</option>
+      <option value="ok">In Stock</option>
+    </select>
+    <button onclick="openMedModal()" class="btn-primary flex items-center gap-2">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      Add Medicine
+    </button>
+  </div>
+  <div class="grid grid-cols-4 gap-4 mb-6" id="med-stats"></div>
+  <div class="bg-dark-800 border border-white/5 rounded-2xl overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="data-table">
+        <thead><tr><th>Medicine</th><th>Category</th><th>Stock</th><th>Price</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="med-table"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: STOCK
+═══════════════════════════════════════════ -->
+<div id="page-stock" class="page p-8">
+  <div class="flex items-center gap-3 mb-6">
+    <div class="flex-1"></div>
+    <button onclick="exportStockCSV()" class="btn-secondary text-sm flex items-center gap-2">📤 Export CSV</button>
+    <button onclick="openAdjustModal()" class="btn-primary flex items-center gap-2">⚖️ Adjust Stock</button>
+  </div>
+  <div class="grid grid-cols-3 gap-4 mb-6" id="stock-alert-cards"></div>
+  <div class="bg-dark-800 border border-white/5 rounded-2xl p-6 mb-6">
+    <h2 class="font-syne font-bold text-white mb-4">📅 Expiry Monitor</h2>
+    <div id="expiry-list"></div>
+  </div>
+  <div class="bg-dark-800 border border-white/5 rounded-2xl overflow-hidden">
+    <div class="p-5 border-b border-white/5 flex items-center justify-between">
+      <h2 class="font-syne font-bold text-white">Complete Stock List</h2>
+      <div class="search-bar"><svg class="w-4 h-4 text-white/40 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg><input type="text" id="stock-search" placeholder="Search..." oninput="renderStockTable()"/></div>
+    </div>
+    <table class="data-table"><thead><tr><th>Medicine</th><th>Stock</th><th>Min</th><th>Value</th><th>Expiry</th><th>Status</th><th>Action</th></tr></thead><tbody id="stock-table"></tbody></table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: SALES
+═══════════════════════════════════════════ -->
+<div id="page-sales" class="page p-8">
+  <div class="flex gap-3 mb-6">
+    <button onclick="salesTab('new')" id="stab-new" class="chart-btn active">🧾 New Sale</button>
+    <button onclick="salesTab('history')" id="stab-history" class="chart-btn">📋 History</button>
+  </div>
+  <!-- New Sale -->
+  <div id="sales-new">
+    <div class="grid grid-cols-3 gap-6">
+      <div class="col-span-2 space-y-5">
+        <div class="bg-dark-800 border border-white/5 rounded-2xl p-6">
+          <h3 class="font-syne font-bold text-white mb-4">Sale Details</h3>
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div><label class="form-label">Customer</label><select id="sale-customer" class="form-input"></select></div>
+            <div><label class="form-label">Payment Method</label>
+              <select id="sale-payment" class="form-input">
+                <option value="cash">💵 Cash</option><option value="card">💳 Card</option>
+                <option value="bkash">📱 bKash</option><option value="nagad">📱 Nagad</option><option value="rocket">📱 Rocket</option>
+              </select>
+            </div>
+          </div>
+          <div class="relative flex gap-3 items-end">
+            <div class="flex-1">
+              <label class="form-label">Search Medicine</label>
+              <input id="sale-med-search" class="form-input" placeholder="Type name..." oninput="searchMedSale()" autocomplete="off"/>
+              <div id="sale-med-dd" class="hidden absolute bg-dark-700 border border-white/10 rounded-xl mt-1 z-20 w-80 max-h-48 overflow-y-auto shadow-2xl"></div>
+            </div>
+            <div class="w-24"><label class="form-label">Qty</label><input id="sale-qty" type="number" class="form-input" value="1" min="1"/></div>
+            <button onclick="addToCart()" class="btn-primary whitespace-nowrap">Add</button>
+          </div>
+        </div>
+        <div class="bg-dark-800 border border-white/5 rounded-2xl p-6">
+          <h3 class="font-syne font-bold text-white mb-4">Cart</h3>
+          <div id="cart-items"><div class="text-center py-8 text-white/30 text-sm">No items added yet</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="bg-dark-800 border border-white/5 rounded-2xl p-6 sticky top-24">
+          <h3 class="font-syne font-bold text-white mb-5">Invoice Summary</h3>
+          <div class="space-y-3 mb-5">
+            <div class="flex justify-between text-sm"><span class="text-white/50">Subtotal</span><span id="sum-sub" class="text-white font-medium">৳0.00</span></div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-white/50">Discount %</span>
+              <input id="sale-disc" type="number" class="form-input w-20 py-1.5 text-right text-sm" value="0" min="0" max="100" oninput="calcTotal()"/>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-white/50">Tax %</span>
+              <input id="sale-tax" type="number" class="form-input w-20 py-1.5 text-right text-sm" value="0" min="0" oninput="calcTotal()"/>
+            </div>
+            <div class="border-t border-white/8 pt-3 flex justify-between">
+              <span class="font-syne font-bold text-white">Total</span>
+              <span id="sum-total" class="font-syne font-bold text-brand-400 text-xl">৳0.00</span>
+            </div>
+          </div>
+          <div class="mb-3"><label class="form-label">Amount Paid</label><input id="sale-paid" type="number" class="form-input" placeholder="Enter amount" oninput="calcChange()"/></div>
+          <div id="change-row" class="hidden mb-4 bg-brand-500/10 border border-brand-500/20 rounded-xl p-3 flex justify-between">
+            <span class="text-brand-400 text-sm">Change</span>
+            <span id="change-amt" class="font-bold text-brand-400">৳0.00</span>
+          </div>
+          <button onclick="completeSale()" class="btn-primary w-full py-3 text-base">✓ Complete Sale</button>
+          <button onclick="clearCart()" class="btn-secondary w-full mt-2 text-sm">Clear Cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- History -->
+  <div id="sales-history" class="hidden">
+    <div class="flex gap-3 mb-4">
+      <div class="search-bar flex-1 max-w-sm"><svg class="w-4 h-4 text-white/40 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg><input type="text" id="hist-search" placeholder="Search..." oninput="renderSalesHistory()"/></div>
+      <input type="date" id="hist-date" class="form-input w-44" onchange="renderSalesHistory()"/>
+    </div>
+    <div class="bg-dark-800 border border-white/5 rounded-2xl overflow-hidden">
+      <table class="data-table"><thead><tr><th>Invoice</th><th>Items</th><th>Customer</th><th>Payment</th><th>Total</th><th>Date</th><th>Action</th></tr></thead><tbody id="sales-hist-table"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: CUSTOMERS
+═══════════════════════════════════════════ -->
+<div id="page-customers" class="page p-8">
+  <div class="flex items-center gap-3 mb-6">
+    <div class="search-bar flex-1 max-w-sm"><svg class="w-4 h-4 text-white/40 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg><input type="text" id="cust-search" placeholder="Search customers..." oninput="renderCustomers()"/></div>
+    <button onclick="openCustModal()" class="btn-primary flex items-center gap-2">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      Add Customer
+    </button>
+  </div>
+  <div id="cust-grid" class="grid grid-cols-3 gap-4"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: SUPPLIERS
+═══════════════════════════════════════════ -->
+<div id="page-suppliers" class="page p-8">
+  <div class="flex items-center gap-3 mb-6">
+    <div class="search-bar flex-1 max-w-sm"><svg class="w-4 h-4 text-white/40 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg><input type="text" id="sup-search" placeholder="Search suppliers..." oninput="renderSuppliers()"/></div>
+    <button onclick="openSupModal()" class="btn-primary flex items-center gap-2">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      Add Supplier
+    </button>
+  </div>
+  <div class="bg-dark-800 border border-white/5 rounded-2xl overflow-hidden">
+    <table class="data-table"><thead><tr><th>Supplier</th><th>Contact</th><th>Email</th><th>Rating</th><th>Pending</th><th>Actions</th></tr></thead><tbody id="sup-table"></tbody></table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: REPORTS
+═══════════════════════════════════════════ -->
+<div id="page-reports" class="page p-8">
+  <div class="flex justify-end mb-6"><button onclick="exportReport()" class="btn-secondary text-sm flex items-center gap-2">📥 Export CSV</button></div>
+  <div class="grid grid-cols-4 gap-4 mb-6" id="rep-kpis"></div>
+  <div class="grid grid-cols-2 gap-5 mb-6">
+    <div class="bg-dark-800 border border-white/5 rounded-2xl p-6"><h3 class="font-syne font-bold text-white mb-4">Sales Trend (30 Days)</h3><canvas id="rep-trend" height="200"></canvas></div>
+    <div class="bg-dark-800 border border-white/5 rounded-2xl p-6"><h3 class="font-syne font-bold text-white mb-4">Payment Methods</h3><canvas id="rep-payment" height="200"></canvas></div>
+  </div>
+  <div class="grid grid-cols-2 gap-5">
+    <div class="bg-dark-800 border border-white/5 rounded-2xl p-6"><h3 class="font-syne font-bold text-white mb-4">Top Selling Medicines</h3><div id="rep-top"></div></div>
+    <div class="bg-dark-800 border border-white/5 rounded-2xl p-6"><h3 class="font-syne font-bold text-white mb-4">Category Revenue</h3><div id="rep-cat"></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: AI
+═══════════════════════════════════════════ -->
+<div id="page-ai" class="page" style="height:calc(100vh - 73px);display:none;flex-direction:column">
+  <div id="ai-setup" class="flex-1 flex items-center justify-center p-8">
+    <div class="bg-dark-800 border border-brand-500/20 rounded-2xl p-8 w-full max-w-md text-center">
+      <div class="w-16 h-16 bg-brand-500/15 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">🤖</div>
+      <h2 class="font-syne font-bold text-white text-xl mb-2">Connect AI Assistant</h2>
+      <p class="text-white/50 text-sm mb-5">Enter your Anthropic API key to enable AI features — drug interactions, medicine suggestions, business insights</p>
+      <input id="ai-key-input" type="password" class="form-input mb-3" placeholder="sk-ant-api03-..."/>
+      <button onclick="saveAiKey()" class="btn-primary w-full">Connect AI</button>
+      <p class="text-xs text-white/30 mt-3">Get key at <a href="https://console.anthropic.com" target="_blank" class="text-brand-400">console.anthropic.com</a></p>
+    </div>
+  </div>
+  <div id="ai-chat" class="hidden flex-1 flex flex-col overflow-hidden">
+    <div class="px-4 py-3 border-b border-white/5 flex gap-2 flex-wrap">
+      <button onclick="aiQuick('What medicines are low in stock?')" class="text-xs bg-white/5 hover:bg-white/10 text-white/60 hover:text-white px-3 py-1.5 rounded-lg transition">📦 Low Stock</button>
+      <button onclick="aiQuick('Which medicines expire within 30 days?')" class="text-xs bg-white/5 hover:bg-white/10 text-white/60 hover:text-white px-3 py-1.5 rounded-lg transition">⏰ Expiring Soon</button>
+      <button onclick="aiQuick('Give me a sales performance summary and insights')" class="text-xs bg-white/5 hover:bg-white/10 text-white/60 hover:text-white px-3 py-1.5 rounded-lg transition">📊 Sales Summary</button>
+      <button onclick="aiQuick('What are common drug interactions I should know about?')" class="text-xs bg-white/5 hover:bg-white/10 text-white/60 hover:text-white px-3 py-1.5 rounded-lg transition">⚠️ Drug Interactions</button>
+      <button onclick="aiQuick('Suggest generic alternatives for expensive medicines in my inventory')" class="text-xs bg-white/5 hover:bg-white/10 text-white/60 hover:text-white px-3 py-1.5 rounded-lg transition">💊 Generics</button>
+      <button onclick="updateAiKey()" class="ml-auto text-xs bg-white/5 text-white/40 px-3 py-1.5 rounded-lg">🔑 Key</button>
+      <button onclick="clearAiChat()" class="text-xs bg-white/5 text-white/40 px-3 py-1.5 rounded-lg">🗑 Clear</button>
+    </div>
+    <div id="ai-messages" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+    <div class="p-4 border-t border-white/5">
+      <div class="flex gap-3 items-end">
+        <textarea id="ai-input" class="form-input flex-1 resize-none" rows="1" style="min-height:48px" placeholder="Ask anything about medicines, inventory, drug interactions..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAI()}"></textarea>
+        <button onclick="sendAI()" id="ai-send-btn" class="btn-primary h-12 px-5 flex-shrink-0">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: SECURITY
+═══════════════════════════════════════════ -->
+<div id="page-security" class="page p-8">
+  <div class="flex justify-end gap-3 mb-6">
+    <button onclick="exportAudit()" class="btn-secondary text-sm">📋 Export Audit</button>
+    <button onclick="doBackup()" class="btn-primary text-sm">💾 Backup</button>
+  </div>
+  <div class="grid grid-cols-4 gap-4 mb-6">
+    <div class="bg-dark-800 border border-brand-500/20 rounded-2xl p-5"><div class="text-2xl mb-2">🔐</div><div class="font-syne font-bold text-white text-sm">Role-Based Access</div><div class="text-xs text-brand-400 mt-1">Active</div></div>
+    <div class="bg-dark-800 border border-blue-500/20 rounded-2xl p-5"><div class="text-2xl mb-2">📋</div><div class="font-syne font-bold text-white text-sm">Audit Trail</div><div id="audit-count" class="text-xs text-blue-400 mt-1">Loading...</div></div>
+    <div class="bg-dark-800 border border-purple-500/20 rounded-2xl p-5"><div class="text-2xl mb-2">💾</div><div class="font-syne font-bold text-white text-sm">Storage Used</div><div id="storage-used" class="text-xs text-purple-400 mt-1">Loading...</div></div>
+    <div class="bg-dark-800 border border-yellow-500/20 rounded-2xl p-5"><div class="text-2xl mb-2">⏱️</div><div class="font-syne font-bold text-white text-sm">Session</div><div id="session-info" class="text-xs text-yellow-400 mt-1">Active</div></div>
+  </div>
+  <div class="grid grid-cols-2 gap-5 mb-6">
+    <div class="bg-dark-800 border border-white/5 rounded-2xl p-6">
+      <h3 class="font-syne font-bold text-white mb-4">Security Settings</h3>
+      <div class="space-y-3">
+        <div class="flex items-center justify-between py-3 border-b border-white/5">
+          <div><div class="text-sm text-white">Audit Logging</div><div class="text-xs text-white/40">Log all actions</div></div>
+          <button class="setting-toggle active" onclick="toggleSec(this)"><div class="toggle-dot"></div></button>
+        </div>
+        <div class="flex items-center justify-between py-3 border-b border-white/5">
+          <div><div class="text-sm text-white">Login Notifications</div><div class="text-xs text-white/40">Alert on logins</div></div>
+          <button class="setting-toggle active" onclick="toggleSec(this)"><div class="toggle-dot"></div></button>
+        </div>
+        <div class="flex items-center justify-between py-3">
+          <div><div class="text-sm text-white">Auto Session Timeout</div><div class="text-xs text-white/40">30 min inactivity</div></div>
+          <button class="setting-toggle" onclick="toggleSec(this)"><div class="toggle-dot"></div></button>
+        </div>
+      </div>
+    </div>
+    <div class="space-y-4">
+      <div class="bg-dark-800 border border-white/5 rounded-2xl p-6">
+        <h3 class="font-syne font-bold text-white mb-4">Change Password</h3>
+        <div class="space-y-3">
+          <input id="sec-cur-pass" type="password" class="form-input" placeholder="Current password"/>
+          <input id="sec-new-pass" type="password" class="form-input" placeholder="New password (8+ chars)"/>
+          <input id="sec-conf-pass" type="password" class="form-input" placeholder="Confirm new password"/>
+          <button onclick="changePass()" class="btn-primary w-full">Update Password</button>
+        </div>
+      </div>
+      <div class="bg-dark-800 border border-white/5 rounded-2xl p-5">
+        <h3 class="font-syne font-bold text-white mb-3">Data Management</h3>
+        <div class="space-y-2">
+          <button onclick="doBackup()" class="w-full btn-secondary text-sm">💾 Download Backup</button>
+          <label class="w-full btn-secondary text-sm text-center block cursor-pointer">📤 Restore Backup<input type="file" accept=".json" class="hidden" onchange="doRestore(this)"/></label>
+          <button onclick="clearAllData()" class="w-full btn-danger text-sm">🗑️ Clear All Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bg-dark-800 border border-white/5 rounded-2xl overflow-hidden">
+    <div class="p-5 border-b border-white/5 flex items-center justify-between">
+      <h3 class="font-syne font-bold text-white">Audit Trail</h3>
+      <div class="flex gap-3">
+        <select id="audit-filter" class="form-input w-36 py-2 text-sm" onchange="renderAudit()">
+          <option value="">All Actions</option><option>INSERT</option><option>UPDATE</option><option>DELETE</option><option>STOCK_ADJUST</option>
+        </select>
+      </div>
+    </div>
+    <div class="overflow-x-auto max-h-80 overflow-y-auto scrollbar-hide">
+      <table class="data-table"><thead class="sticky top-0 bg-dark-800"><tr><th>Time</th><th>Action</th><th>Table</th><th>Record</th><th>User</th></tr></thead><tbody id="audit-table"></tbody></table>
+    </div>
+  </div>
+</div>
+
+</div><!-- end ml-64 -->
+
+<!-- ═══════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════ -->
+
+<!-- Medicine Modal -->
+<div id="modal-med" class="hidden modal-overlay" onclick="if(event.target===this)closeModal('modal-med')">
+  <div class="modal-box w-[620px]">
+    <div class="flex items-center justify-between mb-6">
+      <h3 id="med-modal-title" class="font-syne font-bold text-white text-lg">Add Medicine</h3>
+      <button onclick="closeModal('modal-med')" class="text-white/40 hover:text-white text-2xl leading-none">×</button>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div class="col-span-2"><label class="form-label">Medicine Name *</label><input id="mf-name" class="form-input" placeholder="e.g. Paracetamol 500mg"/></div>
+      <div><label class="form-label">Generic Name</label><input id="mf-generic" class="form-input" placeholder="e.g. Paracetamol"/></div>
+      <div><label class="form-label">Category *</label>
+        <select id="mf-cat" class="form-input">
+          <option value="">Select</option><option>Analgesic</option><option>Antibiotic</option><option>Antacid</option>
+          <option>Antidiabetic</option><option>Cardiovascular</option><option>Antihistamine</option>
+          <option>Vitamin</option><option>Supplement</option><option>Antifungal</option><option>Other</option>
+        </select>
+      </div>
+      <div><label class="form-label">Selling Price (৳) *</label><input id="mf-price" type="number" class="form-input" placeholder="0.00" min="0"/></div>
+      <div><label class="form-label">Cost Price (৳)</label><input id="mf-cost" type="number" class="form-input" placeholder="0.00" min="0"/></div>
+      <div><label class="form-label">Current Stock</label><input id="mf-stock" type="number" class="form-input" placeholder="0" min="0"/></div>
+      <div><label class="form-label">Min Stock Alert</label><input id="mf-min" type="number" class="form-input" placeholder="10" min="0"/></div>
+      <div><label class="form-label">Expiry Date</label><input id="mf-expiry" type="date" class="form-input"/></div>
+      <div><label class="form-label">Batch Number</label><input id="mf-batch" class="form-input" placeholder="BX2024A"/></div>
+      <div><label class="form-label">Barcode</label><input id="mf-barcode" class="form-input" placeholder="Scan or type"/></div>
+      <div><label class="form-label">Manufacturer</label><input id="mf-mfr" class="form-input" placeholder="e.g. Beximco"/></div>
+      <div class="col-span-2"><label class="form-label">Instructions / Dosage</label><textarea id="mf-inst" class="form-input h-20 resize-none" placeholder="e.g. Take 1 tablet every 6 hours after food"></textarea></div>
+    </div>
+    <div class="flex gap-3 mt-6">
+      <button onclick="saveMed()" class="btn-primary flex-1">Save Medicine</button>
+      <button onclick="closeModal('modal-med')" class="btn-secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Medicine Modal -->
+<div id="modal-med-view" class="hidden modal-overlay" onclick="if(event.target===this)closeModal('modal-med-view')">
+  <div class="modal-box w-[520px]">
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="font-syne font-bold text-white text-lg">Medicine Details</h3>
+      <button onclick="closeModal('modal-med-view')" class="text-white/40 hover:text-white text-2xl leading-none">×</button>
+    </div>
+    <div id="med-view-content"></div>
+  </div>
+</div>
+
+<!-- Stock Adjust Modal -->
+<div id="modal-adjust" class="hidden modal-overlay" onclick="if(event.target===this)closeModal('modal-adjust')">
+  <div class="modal-box w-[440px]">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="font-syne font-bold text-white text-lg">Stock Adjustment</h3>
+      <button onclick="closeModal('modal-adjust')" class="text-white/40 hover:text-white text-2xl leading-none">×</button>
+    </div>
+    <div class="space-y-4">
+      <div><label class="form-label">Medicine</label><select id="adj-med" class="form-input"></select></div>
+      <div><label class="form-label">Type</label>
+        <select id="adj-type" class="form-input"><option value="add">➕ Add Stock</option><option value="remove">➖ Remove Stock</option></select>
+      </div>
+      <div><label class="form-label">Quantity</label><input id="adj-qty" type="number" class="form-input" min="1" placeholder="Enter quantity"/></div>
+      <div><label class="form-label">Reason</label><input id="adj-reason" class="form-input" placeholder="e.g. Received from supplier, Damaged"/></div>
+    </div>
+    <div class="flex gap-3 mt-6">
+      <button onclick="applyAdj()" class="btn-primary flex-1">Apply</button>
+      <button onclick="closeModal('modal-adjust')" class="btn-secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Customer Modal -->
+<div id="modal-cust" class="hidden modal-overlay" onclick="if(event.target===this)closeModal('modal-cust')">
+  <div class="modal-box w-[500px]">
+    <div class="flex items-center justify-between mb-6">
+      <h3 id="cust-modal-title" class="font-syne font-bold text-white text-lg">Add Customer</h3>
+      <button onclick="closeModal('modal-cust')" class="text-white/40 hover:text-white text-2xl leading-none">×</button>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div class="col-span-2"><label class="form-label">Full Name *</label><input id="cf-name" class="form-input" placeholder="e.g. Rahim Hossain"/></div>
+      <div><label class="form-label">Phone *</label><input id="cf-phone" class="form-input" placeholder="01XXXXXXXXX"/></div>
+      <div><label class="form-label">Email</label><input id="cf-email" type="email" class="form-input" placeholder="email@example.com"/></div>
+      <div class="col-span-2"><label class="form-label">Address</label><input id="cf-addr" class="form-input" placeholder="Full address"/></div>
+      <div><label class="form-label">Blood Group</label>
+        <select id="cf-blood" class="form-input"><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+      </div>
+      <div><label class="form-label">Date of Birth</label><input id="cf-dob" type="date" class="form-input"/></div>
+      <div class="col-span-2"><label class="form-label">Medical Notes</label><textarea id="cf-notes" class="form-input h-20 resize-none" placeholder="Allergies, chronic conditions..."></textarea></div>
+    </div>
+    <div class="flex gap-3 mt-6">
+      <button onclick="saveCust()" class="btn-primary flex-1">Save Customer</button>
+      <button onclick="closeModal('modal-cust')" class="btn-secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Customer Profile Modal -->
+<div id="modal-cust-profile" class="hidden modal-overlay" onclick="if(event.target===this)closeModal('modal-cust-profile')">
+  <div class="modal-box w-[560px]">
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="font-syne font-bold text-white text-lg">Customer Profile</h3>
+      <button onclick="closeModal('modal-cust-profile')" class="text-white/40 hover:text-white text-2xl leading-none">×</button>
+    </div>
+    <div id="cust-profile-content"></div>
+  </div>
+</div>
+
+<!-- Supplier Modal -->
+<div id="modal-sup" class="hidden modal-overlay" onclick="if(event.target===this)closeModal('modal-sup')">
+  <div class="modal-box w-[500px]">
+    <div class="flex items-center justify-between mb-6">
+      <h3 id="sup-modal-title" class="font-syne font-bold text-white text-lg">Add Supplier</h3>
+      <button onclick="closeModal('modal-sup')" class="text-white/40 hover:text-white text-2xl leading-none">×</button>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div class="col-span-2"><label class="form-label">Company Name *</label><input id="sf-name" class="form-input" placeholder="e.g. Beximco Pharma"/></div>
+      <div><label class="form-label">Contact *</label><input id="sf-contact" class="form-input" placeholder="01XXXXXXXXX"/></div>
+      <div><label class="form-label">Email</label><input id="sf-email" type="email" class="form-input" placeholder="supply@company.com"/></div>
+      <div class="col-span-2"><label class="form-label">Address</label><input id="sf-addr" class="form-input" placeholder="Full address"/></div>
+      <div><label class="form-label">Rating (1-5)</label><input id="sf-rating" type="number" class="form-input" min="1" max="5" placeholder="5"/></div>
+      <div><label class="form-label">Pending Amount (৳)</label><input id="sf-pending" type="number" class="form-input" placeholder="0" min="0"/></div>
+      <div class="col-span-2"><label class="form-label">Notes</label><textarea id="sf-notes" class="form-input h-20 resize-none" placeholder="Any notes..."></textarea></div>
+    </div>
+    <div class="flex gap-3 mt-6">
+      <button onclick="saveSup()" class="btn-primary flex-1">Save Supplier</button>
+      <button onclick="closeModal('modal-sup')" class="btn-secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Invoice Modal -->
+<div id="modal-invoice" class="hidden modal-overlay" onclick="if(event.target===this)closeModal('modal-invoice')">
+  <div class="modal-box w-[420px] bg-white text-gray-900">
+    <div id="invoice-content"></div>
+    <div class="flex gap-3 mt-6">
+      <button onclick="window.print()" class="flex-1 bg-gray-900 text-white py-2.5 rounded-xl font-medium text-sm">🖨️ Print</button>
+      <button onclick="closeModal('modal-invoice')" class="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-xl font-medium text-sm">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ALL JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+// ══════════════════════════════════════
+// DATABASE ENGINE
+// ══════════════════════════════════════
+const DB = {
+  K: { med:'pp_med', sales:'pp_sales', cust:'pp_cust', sup:'pp_sup', audit:'pp_audit', settings:'pp_settings' },
+  getAll(k){ try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return[]} },
+  save(k,d){ localStorage.setItem(k,JSON.stringify(d)) },
+  insert(k,r){
+    const all=this.getAll(k);
+    r.id=r.id||'id_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+    r.createdAt=r.createdAt||new Date().toISOString();
+    all.push(r); this.save(k,all);
+    this._log('INSERT',k,r.id); return r;
+  },
+  update(k,id,upd){
+    const all=this.getAll(k), i=all.findIndex(x=>x.id===id);
+    if(i===-1)return null;
+    all[i]={...all[i],...upd,updatedAt:new Date().toISOString()};
+    this.save(k,all); this._log('UPDATE',k,id); return all[i];
+  },
+  del(k,id){
+    this.save(k,this.getAll(k).filter(x=>x.id!==id));
+    this._log('DELETE',k,id);
+  },
+  _log(action,table,rid){
+    const logs=this.getAll(this.K.audit);
+    logs.push({id:'l'+Date.now(),action,table,recordId:rid,user:'Admin',timestamp:new Date().toISOString()});
+    if(logs.length>500)logs.splice(0,logs.length-500);
+    localStorage.setItem(this.K.audit,JSON.stringify(logs));
+  },
+  Med:{
+    getAll(){return DB.getAll(DB.K.med)},
+    add(m){return DB.insert(DB.K.med,m)},
+    upd(id,d){return DB.update(DB.K.med,id,d)},
+    del(id){return DB.del(DB.K.med,id)},
+    get(id){return DB.getAll(DB.K.med).find(x=>x.id===id)||null},
+    search(q){const l=q.toLowerCase();return this.getAll().filter(m=>m.name?.toLowerCase().includes(l)||m.category?.toLowerCase().includes(l)||m.genericName?.toLowerCase().includes(l)||m.barcode?.includes(q))},
+    lowStock(){return this.getAll().filter(m=>m.stock<=(m.minStock||10))},
+    expiringSoon(days=30){const c=new Date();c.setDate(c.getDate()+days);return this.getAll().filter(m=>m.expiryDate&&new Date(m.expiryDate)<=c)},
+    adjStock(id,qty,reason){const m=this.get(id);if(!m)return;DB.update(DB.K.med,id,{stock:Math.max(0,(m.stock||0)+qty)});DB._log('STOCK_ADJUST','med',id+' qty:'+qty+' '+reason)}
+  },
+  Sales:{
+    getAll(){return DB.getAll(DB.K.sales)},
+    add(s){
+      (s.items||[]).forEach(i=>DB.Med.adjStock(i.medicineId,-i.qty,'Sale'));
+      return DB.insert(DB.K.sales,s);
+    },
+    get(id){return DB.getAll(DB.K.sales).find(x=>x.id===id)||null},
+    byCust(cid){return this.getAll().filter(s=>s.customerId===cid)},
+    todayTotal(){const t=new Date().toDateString();return this.getAll().filter(s=>new Date(s.createdAt).toDateString()===t).reduce((a,s)=>a+(s.total||0),0)},
+    monthTotal(){const n=new Date();return this.getAll().filter(s=>{const d=new Date(s.createdAt);return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()}).reduce((a,s)=>a+(s.total||0),0)},
+    last7(){const r=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);r.push({label:d.toLocaleDateString('en',{weekday:'short'}),total:this.getAll().filter(s=>new Date(s.createdAt).toDateString()===d.toDateString()).reduce((a,s)=>a+(s.total||0),0)})}return r},
+    last30(){const r=[];for(let i=29;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);r.push({label:d.getDate()+'/'+(d.getMonth()+1),total:this.getAll().filter(s=>new Date(s.createdAt).toDateString()===d.toDateString()).reduce((a,s)=>a+(s.total||0),0)})}return r}
+  },
+  Cust:{
+    getAll(){return DB.getAll(DB.K.cust)},
+    add(c){return DB.insert(DB.K.cust,c)},
+    upd(id,d){return DB.update(DB.K.cust,id,d)},
+    del(id){return DB.del(DB.K.cust,id)},
+    get(id){return DB.getAll(DB.K.cust).find(x=>x.id===id)||null},
+    addPts(id,pts){const c=this.get(id);if(!c)return;DB.update(DB.K.cust,id,{loyaltyPoints:(c.loyaltyPoints||0)+pts})}
+  },
+  Sup:{
+    getAll(){return DB.getAll(DB.K.sup)},
+    add(s){return DB.insert(DB.K.sup,s)},
+    upd(id,d){return DB.update(DB.K.sup,id,d)},
+    del(id){return DB.del(DB.K.sup,id)},
+    get(id){return DB.getAll(DB.K.sup).find(x=>x.id===id)||null}
+  },
+  seed(){
+    if(localStorage.getItem('pp_seeded2'))return;
+    [
+      {name:'Paracetamol 500mg',category:'Analgesic',genericName:'Paracetamol',stock:250,minStock:50,price:5,costPrice:3,barcode:'8801234001',expiryDate:'2026-08-01',manufacturer:'Beximco',batchNo:'BX2024A'},
+      {name:'Amoxicillin 250mg',category:'Antibiotic',genericName:'Amoxicillin',stock:80,minStock:30,price:18,costPrice:12,barcode:'8801234002',expiryDate:'2026-04-15',manufacturer:'Square',batchNo:'SQ2024B'},
+      {name:'Metformin 500mg',category:'Antidiabetic',genericName:'Metformin HCl',stock:12,minStock:40,price:22,costPrice:14,barcode:'8801234003',expiryDate:'2026-11-20',manufacturer:'Incepta',batchNo:'IN2024C'},
+      {name:'Omeprazole 20mg',category:'Antacid',genericName:'Omeprazole',stock:120,minStock:25,price:15,costPrice:9,barcode:'8801234004',expiryDate:'2026-05-31',manufacturer:'Renata',batchNo:'RN2024D'},
+      {name:'Atorvastatin 10mg',category:'Cardiovascular',genericName:'Atorvastatin',stock:8,minStock:20,price:45,costPrice:30,barcode:'8801234005',expiryDate:'2026-07-10',manufacturer:'ACI',batchNo:'AC2024E'},
+      {name:'Cetirizine 10mg',category:'Antihistamine',genericName:'Cetirizine',stock:200,minStock:50,price:8,costPrice:5,barcode:'8801234006',expiryDate:'2027-01-15',manufacturer:'Beximco',batchNo:'BX2024F'},
+      {name:'Azithromycin 500mg',category:'Antibiotic',genericName:'Azithromycin',stock:45,minStock:20,price:35,costPrice:22,barcode:'8801234007',expiryDate:'2026-05-30',manufacturer:'Square',batchNo:'SQ2024G'},
+      {name:'Lisinopril 5mg',category:'Cardiovascular',genericName:'Lisinopril',stock:5,minStock:15,price:28,costPrice:18,barcode:'8801234008',expiryDate:'2026-09-12',manufacturer:'Incepta',batchNo:'IN2024H'},
+    ].forEach(m=>DB.Med.add(m));
+    [{name:'Rahim Hossain',phone:'01711223344',email:'rahim@email.com',address:'Dhaka',loyaltyPoints:250,bloodGroup:'A+'},{name:'Fatema Begum',phone:'01811334455',email:'fatema@email.com',address:'Chittagong',loyaltyPoints:180,bloodGroup:'B+'},{name:'Karim Ahmed',phone:'01911445566',email:'karim@email.com',address:'Sylhet',loyaltyPoints:90,bloodGroup:'O+'}].forEach(c=>DB.Cust.add(c));
+    [{name:'Beximco Pharma',contact:'01711000001',email:'supply@beximco.com',address:'Dhaka',rating:5,pendingAmount:0},{name:'Square Pharmaceuticals',contact:'01711000002',email:'supply@square.com',address:'Dhaka',rating:5,pendingAmount:15000},{name:'Incepta Pharma',contact:'01711000003',email:'supply@incepta.com',address:'Dhaka',rating:4,pendingAmount:0}].forEach(s=>DB.Sup.add(s));
+    const meds=DB.Med.getAll(),custs=DB.Cust.getAll();
+    for(let i=0;i<25;i++){
+      const d=new Date();d.setDate(d.getDate()-Math.floor(Math.random()*20));
+      const m=meds[Math.floor(Math.random()*meds.length)];
+      const qty=Math.floor(Math.random()*5)+1,total=m.price*qty;
+      DB.insert(DB.K.sales,{items:[{medicineId:m.id,name:m.name,qty,price:m.price,subtotal:total}],customerId:custs[Math.floor(Math.random()*custs.length)]?.id||null,subtotal:total,discount:0,tax:0,total,paymentMethod:['cash','card','bkash'][Math.floor(Math.random()*3)],status:'paid',invoiceNo:'INV-'+Date.now()+i,createdAt:d.toISOString()});
+    }
+    localStorage.setItem('pp_seeded2','1');
+  }
+};
+
+// ══════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════
+const fc = n=>'৳'+(n||0).toLocaleString('en-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fd = iso=>iso?new Date(iso).toLocaleDateString('en-BD',{day:'2-digit',month:'short',year:'numeric'}):'—';
+function toast(msg,type='success'){
+  document.getElementById('_toast')?.remove();
+  const t=document.createElement('div');t.id='_toast';
+  const c={success:'border-brand-500/40 text-brand-300',error:'border-red-500/40 text-red-300',warning:'border-yellow-500/40 text-yellow-300'};
+  const ic={success:'✓',error:'✕',warning:'⚠'};
+  t.className=`fixed bottom-6 right-6 z-[9999] bg-dark-800 border ${c[type]||c.success} rounded-xl px-5 py-3 text-sm shadow-2xl flex items-center gap-3 transition-all`;
+  t.innerHTML=`<span class="text-base">${ic[type]||'✓'}</span><span>${msg}</span>`;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(8px)';setTimeout(()=>t.remove(),300)},3000);
+}
+function openModal(id){document.getElementById(id).classList.remove('hidden')}
+function closeModal(id){document.getElementById(id).classList.add('hidden')}
+
+// ══════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════
+const pageTitles = {
+  dashboard:['Dashboard','Overview of your pharmacy'],
+  medicines:['Medicines','Manage medicine inventory'],
+  stock:['Stock & Inventory','Track and manage stock levels'],
+  sales:['Sales & Billing','Create invoices and manage sales'],
+  customers:['Customers','Manage customer profiles'],
+  suppliers:['Suppliers','Manage supplier relationships'],
+  reports:['Reports & Analytics','Business performance insights'],
+  ai:['AI Assistant','Drug interactions, suggestions & insights'],
+  security:['Security & Compliance','System security and audit trail']
+};
+let chartInstances={};
+function goTo(page){
+  document.querySelectorAll('.page').forEach(p=>{p.style.display='none';p.classList.remove('active')});
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  const el=document.getElementById('page-'+page);
+  if(page==='ai'){el.style.display='flex'}
+  else{el.style.display='block';el.classList.add('active')}
+  document.querySelectorAll('.nav-item').forEach(b=>{if(b.getAttribute('onclick')?.includes("'"+page+"'"))b.classList.add('active')});
+  const [title,sub]=pageTitles[page]||[page,''];
+  document.getElementById('pageTitle').textContent=title;
+  document.getElementById('pageSubtitle').textContent=sub;
+  // Render page
+  const renders={dashboard:renderDashboard,medicines:renderMedPage,stock:renderStockPage,sales:renderSalesPage,customers:renderCustomers,suppliers:renderSuppliers,reports:renderReports,ai:renderAI,security:renderSecurity};
+  renders[page]?.();
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════
+function renderDashboard(){
+  const lowStock=DB.Med.lowStock().length, exp=DB.Med.expiringSoon(30).length;
+  document.getElementById('alertDot').classList.toggle('hidden',lowStock===0&&exp===0);
+  document.getElementById('dash-stats').innerHTML=[
+    {label:"Today's Sales",value:fc(DB.Sales.todayTotal()),icon:'💰',color:'brand'},
+    {label:'Monthly Revenue',value:fc(DB.Sales.monthTotal()),icon:'📈',color:'blue'},
+    {label:'Low Stock',value:DB.Med.lowStock().length,icon:'⚠️',color:'yellow'},
+    {label:'Total Medicines',value:DB.Med.getAll().length,icon:'💊',sub:`${DB.Cust.getAll().length} customers`}
+  ].map(s=>`<div class="stat-card"><div class="flex items-center justify-between mb-3"><span class="text-2xl">${s.icon}</span>${s.sub?`<span class="text-xs text-white/30">${s.sub}</span>`:''}</div><div class="text-2xl font-syne font-bold text-white mb-1">${s.value}</div><div class="text-sm text-white/40">${s.label}</div></div>`).join('');
+  dashChart('week');
+  // Alerts
+  const alerts=[...DB.Med.lowStock().map(m=>({type:'warning',msg:`<strong>${m.name}</strong> — Low stock: ${m.stock} units`})),...DB.Med.expiringSoon(30).map(m=>{const days=Math.ceil((new Date(m.expiryDate)-new Date())/86400000);return{type:days<=7?'danger':'warning',msg:`<strong>${m.name}</strong> — Expires in ${days} days`}})];
+  document.getElementById('dash-alerts').innerHTML=alerts.length?alerts.map(a=>`<div class="alert-item alert-${a.type} text-xs">${a.msg}</div>`).join(''):`<div class="text-center py-6 text-white/30 text-sm">No active alerts 🎉</div>`;
+  // Recent
+  const sales=DB.Sales.getAll().slice(-6).reverse();
+  document.getElementById('dash-recent').innerHTML=sales.length?sales.map(s=>`<div class="flex items-center justify-between py-2 border-b border-white/4 last:border-0"><div><div class="text-sm text-white font-medium">${s.items?.[0]?.name||'Sale'}${s.items?.length>1?' +'+( s.items.length-1)+' more':''}</div><div class="text-xs text-white/35">${fd(s.createdAt)} · ${s.paymentMethod||'cash'}</div></div><div class="text-sm font-syne font-bold text-brand-400">${fc(s.total)}</div></div>`).join(''):`<div class="text-center py-6 text-white/30 text-sm">No sales yet</div>`;
+  // Stock
+  const meds=DB.Med.getAll().slice(0,6);
+  document.getElementById('dash-stock').innerHTML=meds.map((m,i)=>{const pct=Math.min(100,Math.max(5,(m.stock/(m.minStock*5||50))*100));const c=m.stock<=(m.minStock||10)?'bg-red-500':m.stock<=( m.minStock||10)*2?'bg-yellow-500':'bg-brand-500';return`<div class="flex items-center gap-3 mb-3"><span class="text-xs text-white/30 w-4">${i+1}</span><div class="flex-1"><div class="flex justify-between mb-1"><span class="text-sm text-white">${m.name}</span><span class="text-xs text-white/40">${m.stock}</span></div><div class="h-1.5 bg-white/5 rounded-full overflow-hidden"><div class="${c} h-full rounded-full" style="width:${pct}%"></div></div></div></div>`}).join('');
+}
+let dashChartInst=null;
+function dashChart(p){
+  document.getElementById('dbc-week').classList.toggle('active',p==='week');
+  document.getElementById('dbc-month').classList.toggle('active',p==='month');
+  const data=p==='week'?DB.Sales.last7():DB.Sales.last30();
+  const ctx=document.getElementById('dashSalesChart').getContext('2d');
+  if(dashChartInst)dashChartInst.destroy();
+  dashChartInst=new Chart(ctx,{type:'line',data:{labels:data.map(d=>d.label),datasets:[{label:'Sales',data:data.map(d=>d.total),borderColor:'#1ab37a',backgroundColor:(c)=>{const g=c.chart.ctx.createLinearGradient(0,0,0,220);g.addColorStop(0,'rgba(26,179,122,0.25)');g.addColorStop(1,'rgba(26,179,122,0)');return g},fill:true,tension:0.4,pointBackgroundColor:'#1ab37a',pointRadius:4,borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#111a15',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,titleColor:'rgba(255,255,255,0.5)',bodyColor:'#fff',callbacks:{label:c=>' '+fc(c.parsed.y)}}},scales:{x:{grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'rgba(255,255,255,0.35)',font:{size:11}}},y:{grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'rgba(255,255,255,0.35)',font:{size:11},callback:v=>'৳'+v}}}}});
+}
+
+// ══════════════════════════════════════
+// MEDICINES
+// ══════════════════════════════════════
+let medEditId=null;
+function renderMedPage(){
+  const all=DB.Med.getAll();
+  document.getElementById('med-stats').innerHTML=[
+    {label:'Total',value:all.length,icon:'💊',b:'border-brand-500/20 bg-brand-500/5'},
+    {label:'Low Stock',value:DB.Med.lowStock().length,icon:'⚠️',b:'border-yellow-500/20 bg-yellow-500/5'},
+    {label:'Expiring 30d',value:DB.Med.expiringSoon(30).length,icon:'📅',b:'border-red-500/20 bg-red-500/5'},
+    {label:'Out of Stock',value:all.filter(m=>m.stock<=0).length,icon:'❌',b:'border-purple-500/20 bg-purple-500/5'}
+  ].map(s=>`<div class="border rounded-xl p-4 ${s.b}"><div class="text-2xl mb-2">${s.icon}</div><div class="text-2xl font-syne font-bold text-white">${s.value}</div><div class="text-xs text-white/40 mt-1">${s.label}</div></div>`).join('');
+  renderMedTable();
+}
+function renderMedTable(){
+  const q=document.getElementById('med-search')?.value.toLowerCase()||'';
+  const cat=document.getElementById('med-cat-filter')?.value||'';
+  const stk=document.getElementById('med-stock-filter')?.value||'';
+  let meds=DB.Med.getAll();
+  if(q)meds=meds.filter(m=>m.name?.toLowerCase().includes(q)||m.genericName?.toLowerCase().includes(q)||m.barcode?.includes(q));
+  if(cat)meds=meds.filter(m=>m.category===cat);
+  if(stk==='low')meds=meds.filter(m=>m.stock>0&&m.stock<=(m.minStock||10));
+  if(stk==='out')meds=meds.filter(m=>m.stock<=0);
+  if(stk==='ok')meds=meds.filter(m=>m.stock>(m.minStock||10));
+  const tbody=document.getElementById('med-table');
+  if(!meds.length){tbody.innerHTML=`<tr><td colspan="7" class="text-center py-12 text-white/30">No medicines found</td></tr>`;return}
+  tbody.innerHTML=meds.map(m=>{
+    const st=m.stock<=0?['badge-red','Out']:m.stock<=(m.minStock||10)?['badge-yellow','Low']:['badge-green','OK'];
+    const expD=m.expiryDate?Math.ceil((new Date(m.expiryDate)-new Date())/86400000):999;
+    return`<tr>
+      <td><div class="font-medium text-white">${m.name}</div><div class="text-xs text-white/40">${m.genericName||''} ${m.manufacturer?'· '+m.manufacturer:''}</div></td>
+      <td><span class="badge badge-blue">${m.category||'—'}</span></td>
+      <td><div class="font-medium ${m.stock<=(m.minStock||10)?'text-yellow-400':'text-white'}">${m.stock||0}</div>${m.batchNo?`<div class="text-xs text-white/30">Batch: ${m.batchNo}</div>`:''}</td>
+      <td><div class="text-brand-400 font-medium">${fc(m.price)}</div>${m.costPrice?`<div class="text-xs text-white/35">Cost: ${fc(m.costPrice)}</div>`:''}</td>
+      <td class="text-xs ${expD<=30?'text-red-400':'text-white/50'}">${m.expiryDate?fd(m.expiryDate):'—'}</td>
+      <td><span class="badge ${st[0]}">${st[1]}</span></td>
+      <td><div class="flex gap-2">
+        <button onclick="viewMed('${m.id}')" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/60 hover:text-white transition text-xs">👁</button>
+        <button onclick="openMedModal('${m.id}')" class="p-1.5 rounded-lg bg-brand-500/10 hover:bg-brand-500/20 text-brand-400 transition text-xs">✏️</button>
+        <button onclick="delMed('${m.id}')" class="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 transition text-xs">🗑</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function openMedModal(id=null){
+  medEditId=id;
+  document.getElementById('med-modal-title').textContent=id?'Edit Medicine':'Add Medicine';
+  ['name','generic','cat','price','cost','stock','min','expiry','batch','barcode','mfr','inst'].forEach(f=>{const e=document.getElementById('mf-'+f);if(e)e.value='';});
+  if(id){const m=DB.Med.get(id);if(m){document.getElementById('mf-name').value=m.name||'';document.getElementById('mf-generic').value=m.genericName||'';document.getElementById('mf-cat').value=m.category||'';document.getElementById('mf-price').value=m.price||'';document.getElementById('mf-cost').value=m.costPrice||'';document.getElementById('mf-stock').value=m.stock||0;document.getElementById('mf-min').value=m.minStock||10;document.getElementById('mf-expiry').value=m.expiryDate||'';document.getElementById('mf-batch').value=m.batchNo||'';document.getElementById('mf-barcode').value=m.barcode||'';document.getElementById('mf-mfr').value=m.manufacturer||'';document.getElementById('mf-inst').value=m.instructions||'';}}
+  openModal('modal-med');
+}
+function saveMed(){
+  const name=document.getElementById('mf-name').value.trim();
+  const price=parseFloat(document.getElementById('mf-price').value);
+  const cat=document.getElementById('mf-cat').value;
+  if(!name){toast('Medicine name required','error');return}
+  if(!price||price<=0){toast('Valid price required','error');return}
+  if(!cat){toast('Category required','error');return}
+  const d={name,category:cat,genericName:document.getElementById('mf-generic').value.trim(),price,costPrice:parseFloat(document.getElementById('mf-cost').value)||0,stock:parseInt(document.getElementById('mf-stock').value)||0,minStock:parseInt(document.getElementById('mf-min').value)||10,expiryDate:document.getElementById('mf-expiry').value,batchNo:document.getElementById('mf-batch').value.trim(),barcode:document.getElementById('mf-barcode').value.trim(),manufacturer:document.getElementById('mf-mfr').value.trim(),instructions:document.getElementById('mf-inst').value.trim()};
+  if(medEditId){DB.Med.upd(medEditId,d);toast('Medicine updated')}else{DB.Med.add(d);toast('Medicine added')}
+  closeModal('modal-med');renderMedPage();
+}
+function delMed(id){const m=DB.Med.get(id);if(confirm(`Delete "${m?.name}"?`)){DB.Med.del(id);toast('Deleted','warning');renderMedPage()}}
+function viewMed(id){
+  const m=DB.Med.get(id);if(!m)return;
+  const expD=m.expiryDate?Math.ceil((new Date(m.expiryDate)-new Date())/86400000):null;
+  document.getElementById('med-view-content').innerHTML=`
+    <div class="flex items-start gap-4 mb-5"><div class="w-14 h-14 bg-brand-500/15 rounded-2xl flex items-center justify-center text-3xl">💊</div><div><h2 class="font-syne font-bold text-white text-xl">${m.name}</h2><p class="text-white/50 text-sm">${m.genericName||''}</p><span class="badge badge-blue mt-1">${m.category||'—'}</span></div></div>
+    <div class="grid grid-cols-2 gap-3 mb-4">
+      ${[['Selling Price',fc(m.price)],['Cost Price',fc(m.costPrice)],['Stock',m.stock+' units'],['Min Stock',(m.minStock||10)+' units'],['Batch No.',m.batchNo||'—'],['Barcode',m.barcode||'—'],['Manufacturer',m.manufacturer||'—'],['Expiry',m.expiryDate?fd(m.expiryDate)+(expD!==null?' ('+expD+'d)':''):'—']].map(([k,v])=>`<div class="bg-white/4 rounded-xl p-3"><div class="text-xs text-white/40 mb-1">${k}</div><div class="text-sm text-white font-medium">${v}</div></div>`).join('')}
+    </div>
+    ${m.instructions?`<div class="bg-brand-500/8 border border-brand-500/15 rounded-xl p-4"><div class="text-xs text-brand-400 mb-1 font-semibold uppercase">Dosage</div><div class="text-sm text-white/80">${m.instructions}</div></div>`:''}`;
+  openModal('modal-med-view');
+}
+
+// ══════════════════════════════════════
+// STOCK
+// ══════════════════════════════════════
+function renderStockPage(){
+  const low=DB.Med.lowStock(),exp7=DB.Med.expiringSoon(7),all=DB.Med.getAll();
+  const tv=all.reduce((s,m)=>s+(m.stock||0)*(m.costPrice||m.price||0),0);
+  document.getElementById('stock-alert-cards').innerHTML=`
+    <div class="border border-yellow-500/20 bg-yellow-500/8 rounded-2xl p-5"><div class="text-3xl font-syne font-bold text-yellow-400 mb-1">${low.length}</div><div class="text-white/60 text-sm">Low Stock Items</div>${low.length?`<div class="text-xs text-yellow-400/70 mt-2">${low.slice(0,2).map(m=>m.name).join(', ')}${low.length>2?' +'+(low.length-2)+' more':''}</div>`:'<div class="text-xs text-brand-400 mt-2">All items stocked ✓</div>'}</div>
+    <div class="border border-red-500/20 bg-red-500/8 rounded-2xl p-5"><div class="text-3xl font-syne font-bold text-red-400 mb-1">${exp7.length}</div><div class="text-white/60 text-sm">Expiring in 7 Days</div>${exp7.length?`<div class="text-xs text-red-400/70 mt-2">${exp7.slice(0,2).map(m=>m.name).join(', ')}</div>`:'<div class="text-xs text-brand-400 mt-2">No critical expiries ✓</div>'}</div>
+    <div class="border border-brand-500/20 bg-brand-500/8 rounded-2xl p-5"><div class="text-2xl font-syne font-bold text-brand-400 mb-1">${fc(tv)}</div><div class="text-white/60 text-sm">Total Stock Value</div><div class="text-xs text-white/40 mt-2">${all.length} medicines</div></div>`;
+  const exMeds=all.filter(m=>m.expiryDate).sort((a,b)=>new Date(a.expiryDate)-new Date(b.expiryDate)).slice(0,8);
+  document.getElementById('expiry-list').innerHTML=exMeds.length?exMeds.map(m=>{const d=Math.ceil((new Date(m.expiryDate)-new Date())/86400000);const pct=Math.max(0,Math.min(100,(d/365)*100));const c=d<=7?'bg-red-500':d<=30?'bg-yellow-500':'bg-brand-500';const b=d<=0?'badge-red':d<=7?'badge-red':d<=30?'badge-yellow':'badge-green';return`<div class="flex items-center gap-4 py-2 border-b border-white/4 last:border-0"><div class="flex-1"><div class="flex justify-between mb-1"><span class="text-sm text-white">${m.name}</span><span class="badge ${b} text-xs">${d<=0?'Expired':d+'d'}</span></div><div class="h-1.5 bg-white/5 rounded-full"><div class="${c} h-full rounded-full" style="width:${pct}%"></div></div></div><div class="text-xs text-white/40 w-24 text-right">${fd(m.expiryDate)}</div></div>`}).join(''):'<div class="text-white/30 text-sm text-center py-4">No expiry data</div>';
+  renderStockTable();
+}
+function renderStockTable(){
+  const q=document.getElementById('stock-search')?.value.toLowerCase()||'';
+  let meds=DB.Med.getAll();
+  if(q)meds=meds.filter(m=>m.name?.toLowerCase().includes(q)||m.category?.toLowerCase().includes(q));
+  const tbody=document.getElementById('stock-table');
+  tbody.innerHTML=meds.length?meds.map(m=>{
+    const val=(m.stock||0)*(m.costPrice||m.price||0);
+    const st=m.stock<=0?['badge-red','Out']:m.stock<=(m.minStock||10)?['badge-yellow','Low']:['badge-green','OK'];
+    const expD=m.expiryDate?Math.ceil((new Date(m.expiryDate)-new Date())/86400000):null;
+    return`<tr><td><div class="font-medium text-white">${m.name}</div><div class="text-xs text-white/35">${m.category||''}</div></td>
+      <td><div class="flex items-center gap-2"><span class="font-bold ${m.stock<=(m.minStock||10)?'text-yellow-400':'text-white'}">${m.stock||0}</span><div class="w-16 h-1.5 bg-white/5 rounded-full"><div class="${m.stock<=(m.minStock||10)?'bg-yellow-500':'bg-brand-500'} h-full rounded-full" style="width:${Math.min(100,(m.stock/(m.minStock*5||50))*100)}%"></div></div></div></td>
+      <td class="text-white/50">${m.minStock||10}</td>
+      <td class="text-brand-400 font-medium">${fc(val)}</td>
+      <td class="text-xs ${expD!==null&&expD<=30?'text-red-400':'text-white/50'}">${m.expiryDate?fd(m.expiryDate):'—'}</td>
+      <td><span class="badge ${st[0]}">${st[1]}</span></td>
+      <td><button onclick="quickAdj('${m.id}')" class="text-xs bg-brand-500/10 text-brand-400 hover:bg-brand-500/20 px-2.5 py-1.5 rounded-lg">Adjust</button></td>
+    </tr>`;
+  }).join(''):`<tr><td colspan="7" class="text-center py-10 text-white/30">No stock data</td></tr>`;
+}
+function openAdjustModal(){
+  const sel=document.getElementById('adj-med');
+  sel.innerHTML=DB.Med.getAll().map(m=>`<option value="${m.id}">${m.name} (${m.stock})</option>`).join('');
+  openModal('modal-adjust');
+}
+function quickAdj(id){openAdjustModal();document.getElementById('adj-med').value=id}
+function applyAdj(){
+  const id=document.getElementById('adj-med').value;
+  const type=document.getElementById('adj-type').value;
+  const qty=parseInt(document.getElementById('adj-qty').value)||0;
+  const reason=document.getElementById('adj-reason').value.trim();
+  if(!id){toast('Select a medicine','error');return}
+  if(qty<=0){toast('Enter valid quantity','error');return}
+  if(!reason){toast('Reason required','error');return}
+  DB.Med.adjStock(id,type==='add'?qty:-qty,reason);
+  toast('Stock adjusted');closeModal('modal-adjust');renderStockPage();
+}
+function exportStockCSV(){
+  const csv=['Medicine,Category,Stock,MinStock,Price,CostPrice,ExpiryDate,BatchNo',...DB.Med.getAll().map(m=>[m.name,m.category,m.stock,m.minStock,m.price,m.costPrice,m.expiryDate,m.batchNo].join(','))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='stock_'+new Date().toISOString().split('T')[0]+'.csv';a.click();toast('Exported');
+}
+
+// ══════════════════════════════════════
+// SALES
+// ══════════════════════════════════════
+let cart=[],selMed=null;
+function renderSalesPage(){
+  const sel=document.getElementById('sale-customer');
+  sel.innerHTML='<option value="">Walk-in Customer</option>'+DB.Cust.getAll().map(c=>`<option value="${c.id}">${c.name} (${c.phone||''})</option>`).join('');
+  renderCart();
+}
+function salesTab(t){
+  document.getElementById('sales-new').classList.toggle('hidden',t!=='new');
+  document.getElementById('sales-history').classList.toggle('hidden',t!=='history');
+  document.getElementById('stab-new').classList.toggle('active',t==='new');
+  document.getElementById('stab-history').classList.toggle('active',t==='history');
+  if(t==='history')renderSalesHistory();
+}
+function searchMedSale(){
+  const q=document.getElementById('sale-med-search').value.trim();
+  const dd=document.getElementById('sale-med-dd');
+  if(q.length<1){dd.classList.add('hidden');selMed=null;return}
+  const res=DB.Med.search(q).filter(m=>m.stock>0).slice(0,8);
+  dd.innerHTML=res.length?res.map(m=>`<div class="p-3 hover:bg-white/5 cursor-pointer border-b border-white/5 last:border-0" onclick="pickMed('${m.id}')"><div class="text-sm text-white font-medium">${m.name}</div><div class="text-xs text-white/40 flex gap-3 mt-0.5"><span>${fc(m.price)}</span><span>${m.stock} left</span><span>${m.category||''}</span></div></div>`).join(''):'<div class="p-3 text-white/40 text-sm">No results</div>';
+  dd.classList.remove('hidden');
+}
+function pickMed(id){selMed=DB.Med.get(id);document.getElementById('sale-med-search').value=selMed.name;document.getElementById('sale-med-dd').classList.add('hidden')}
+function addToCart(){
+  if(!selMed){toast('Select a medicine','error');return}
+  const qty=parseInt(document.getElementById('sale-qty').value)||1;
+  if(qty>selMed.stock){toast(`Only ${selMed.stock} in stock`,'error');return}
+  const ex=cart.find(i=>i.medicineId===selMed.id);
+  if(ex){if(ex.qty+qty>selMed.stock){toast('Not enough stock','error');return}ex.qty+=qty;ex.subtotal=ex.price*ex.qty}
+  else cart.push({medicineId:selMed.id,name:selMed.name,price:selMed.price,qty,subtotal:selMed.price*qty});
+  document.getElementById('sale-med-search').value='';document.getElementById('sale-qty').value=1;selMed=null;renderCart();
+}
+function removeCart(i){cart.splice(i,1);renderCart()}
+function updCart(i,qty){const m=DB.Med.get(cart[i].medicineId);qty=parseInt(qty)||1;if(qty>(m?.stock||999)){toast('Not enough stock','warning');qty=m?.stock||1}cart[i].qty=qty;cart[i].subtotal=cart[i].price*qty;renderCart()}
+function renderCart(){
+  const el=document.getElementById('cart-items');
+  if(!cart.length){el.innerHTML='<div class="text-center py-8 text-white/30 text-sm">No items added yet</div>';calcTotal();return}
+  el.innerHTML=`<table class="data-table"><thead><tr><th>Medicine</th><th>Price</th><th>Qty</th><th>Subtotal</th><th></th></tr></thead><tbody>${cart.map((item,i)=>`<tr><td class="text-white">${item.name}</td><td class="text-white/60">${fc(item.price)}</td><td><input type="number" value="${item.qty}" min="1" onchange="updCart(${i},this.value)" class="form-input w-16 py-1 text-center text-sm"/></td><td class="text-brand-400 font-medium">${fc(item.subtotal)}</td><td><button onclick="removeCart(${i})" class="text-red-400 hover:text-red-300 text-xl leading-none">×</button></td></tr>`).join('')}</tbody></table>`;
+  calcTotal();
+}
+function calcTotal(){
+  const sub=cart.reduce((s,i)=>s+i.subtotal,0);
+  const disc=parseFloat(document.getElementById('sale-disc')?.value)||0;
+  const tax=parseFloat(document.getElementById('sale-tax')?.value)||0;
+  const dAmt=sub*disc/100,tAmt=(sub-dAmt)*tax/100,total=sub-dAmt+tAmt;
+  document.getElementById('sum-sub').textContent=fc(sub);
+  document.getElementById('sum-total').textContent=fc(total);
+  calcChange();return{sub,dAmt,tAmt,total};
+}
+function calcChange(){
+  const paid=parseFloat(document.getElementById('sale-paid')?.value)||0;
+  const total=parseFloat(document.getElementById('sum-total')?.textContent.replace('৳','').replace(/,/g,''))||0;
+  const row=document.getElementById('change-row');
+  if(paid>0&&paid>=total){document.getElementById('change-amt').textContent=fc(paid-total);row?.classList.remove('hidden')}
+  else row?.classList.add('hidden');
+}
+function completeSale(){
+  if(!cart.length){toast('Cart is empty','error');return}
+  const{sub,dAmt,tAmt,total}=calcTotal();
+  const cid=document.getElementById('sale-customer').value;
+  const pay=document.getElementById('sale-payment').value;
+  const sale={items:[...cart],customerId:cid||null,subtotal:sub,discount:dAmt,tax:tAmt,total,paymentMethod:pay,status:'paid',invoiceNo:'INV-'+Date.now().toString().slice(-8)};
+  DB.Sales.add(sale);
+  if(cid)DB.Cust.addPts(cid,Math.floor(total/10));
+  toast('Sale completed! '+sale.invoiceNo);
+  showInvoice(sale);clearCart();
+}
+function clearCart(){cart=[];if(document.getElementById('sale-disc'))document.getElementById('sale-disc').value=0;if(document.getElementById('sale-tax'))document.getElementById('sale-tax').value=0;if(document.getElementById('sale-paid'))document.getElementById('sale-paid').value='';renderCart()}
+function showInvoice(sale){
+  const cust=sale.customerId?DB.Cust.get(sale.customerId):null;
+  document.getElementById('invoice-content').innerHTML=`
+    <div class="text-center mb-5"><div class="font-bold text-2xl text-gray-900">PharmaPlus</div><div class="text-gray-500 text-sm">Invoice Receipt</div><div class="text-xs text-gray-400 mt-1">${new Date().toLocaleString()}</div></div>
+    <div class="border-t border-gray-200 pt-3 mb-3 space-y-1">
+      <div class="flex justify-between text-xs text-gray-500"><span>Invoice #</span><span class="font-mono font-bold text-gray-800">${sale.invoiceNo}</span></div>
+      ${cust?`<div class="flex justify-between text-xs text-gray-500"><span>Customer</span><span>${cust.name}</span></div>`:''}
+      <div class="flex justify-between text-xs text-gray-500"><span>Payment</span><span class="capitalize">${sale.paymentMethod}</span></div>
+    </div>
+    <table class="w-full text-xs mb-3"><thead><tr class="border-y border-gray-200"><th class="py-1 text-left text-gray-500">Item</th><th class="text-right text-gray-500">Qty</th><th class="text-right text-gray-500">Price</th><th class="text-right text-gray-500">Total</th></tr></thead><tbody>${sale.items.map(i=>`<tr><td class="py-1">${i.name}</td><td class="text-right">${i.qty}</td><td class="text-right">৳${i.price}</td><td class="text-right font-medium">৳${i.subtotal}</td></tr>`).join('')}</tbody></table>
+    <div class="border-t border-gray-200 pt-2 space-y-1 text-xs">
+      <div class="flex justify-between text-gray-500"><span>Subtotal</span><span>${fc(sale.subtotal)}</span></div>
+      ${sale.discount?`<div class="flex justify-between text-red-500"><span>Discount</span><span>-${fc(sale.discount)}</span></div>`:''}
+      ${sale.tax?`<div class="flex justify-between text-gray-500"><span>Tax</span><span>${fc(sale.tax)}</span></div>`:''}
+      <div class="flex justify-between font-bold text-base pt-1 border-t border-gray-200"><span>Total</span><span>${fc(sale.total)}</span></div>
+    </div>
+    <div class="text-center text-gray-400 text-xs mt-5">Thank you for your purchase!</div>`;
+  openModal('modal-invoice');
+}
+function renderSalesHistory(){
+  const q=document.getElementById('hist-search')?.value.toLowerCase()||'';
+  const date=document.getElementById('hist-date')?.value||'';
+  let sales=DB.Sales.getAll().slice().reverse();
+  if(q)sales=sales.filter(s=>s.invoiceNo?.toLowerCase().includes(q)||s.items?.some(i=>i.name.toLowerCase().includes(q)));
+  if(date)sales=sales.filter(s=>s.createdAt?.startsWith(date));
+  const tbody=document.getElementById('sales-hist-table');
+  tbody.innerHTML=sales.length?sales.map(s=>{const c=s.customerId?DB.Cust.get(s.customerId):null;return`<tr><td class="font-mono text-xs text-brand-400">${s.invoiceNo||s.id.slice(-8)}</td><td class="text-xs">${s.items?.map(i=>i.name).join(', ').slice(0,35)||'—'}</td><td>${c?.name||'Walk-in'}</td><td><span class="badge badge-blue text-xs capitalize">${s.paymentMethod||'cash'}</span></td><td class="font-medium text-brand-400">${fc(s.total)}</td><td class="text-white/50 text-xs">${fd(s.createdAt)}</td><td><button onclick="showInvoice(DB.Sales.get('${s.id}'))" class="text-xs bg-brand-500/10 text-brand-400 px-2.5 py-1.5 rounded-lg">View</button></td></tr>`}).join(''):`<tr><td colspan="7" class="text-center py-10 text-white/30">No sales found</td></tr>`;
+}
+
+// ══════════════════════════════════════
+// CUSTOMERS
+// ══════════════════════════════════════
+let custEditId=null;
+function renderCustomers(){
+  const q=document.getElementById('cust-search')?.value.toLowerCase()||'';
+  let custs=DB.Cust.getAll();
+  if(q)custs=custs.filter(c=>c.name?.toLowerCase().includes(q)||c.phone?.includes(q));
+  const el=document.getElementById('cust-grid');
+  if(!custs.length){el.innerHTML='<div class="col-span-3 text-center py-16 text-white/30">No customers yet</div>';return}
+  const colors=['bg-brand-500','bg-blue-500','bg-purple-500','bg-pink-500','bg-orange-500'];
+  el.innerHTML=custs.map(c=>{
+    const sales=DB.Sales.byCust(c.id),spent=sales.reduce((s,x)=>s+(x.total||0),0);
+    const init=c.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+    const col=colors[c.name.charCodeAt(0)%colors.length];
+    return`<div class="bg-dark-800 border border-white/5 rounded-2xl p-5 hover:border-brand-500/20 transition cursor-pointer" onclick="viewCust('${c.id}')">
+      <div class="flex items-start justify-between mb-4">
+        <div class="flex items-center gap-3"><div class="w-11 h-11 ${col} rounded-xl flex items-center justify-center font-syne font-bold">${init}</div><div><div class="font-medium text-white">${c.name}</div><div class="text-xs text-white/40">${c.phone||'No phone'}</div></div></div>
+        <div class="flex gap-1">
+          <button onclick="event.stopPropagation();openCustModal('${c.id}')" class="p-1.5 rounded-lg bg-brand-500/10 text-brand-400 hover:bg-brand-500/20">✏️</button>
+          <button onclick="event.stopPropagation();delCust('${c.id}')" class="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20">🗑</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-white/4 rounded-xl p-2 text-center"><div class="text-sm font-bold text-brand-400">${sales.length}</div><div class="text-xs text-white/40">Buys</div></div>
+        <div class="bg-white/4 rounded-xl p-2 text-center"><div class="text-xs font-bold text-white">${fc(spent).replace('৳','')}</div><div class="text-xs text-white/40">Spent</div></div>
+        <div class="bg-white/4 rounded-xl p-2 text-center"><div class="text-sm font-bold text-yellow-400">⭐${c.loyaltyPoints||0}</div><div class="text-xs text-white/40">Pts</div></div>
+      </div>
+      ${c.bloodGroup?`<span class="badge badge-red mt-3">${c.bloodGroup}</span>`:''}
+    </div>`;
+  }).join('');
+}
+function openCustModal(id=null){
+  custEditId=id;
+  document.getElementById('cust-modal-title').textContent=id?'Edit Customer':'Add Customer';
+  ['name','phone','email','addr','blood','dob','notes'].forEach(f=>{const e=document.getElementById('cf-'+f);if(e)e.value=''});
+  if(id){const c=DB.Cust.get(id);if(c){document.getElementById('cf-name').value=c.name||'';document.getElementById('cf-phone').value=c.phone||'';document.getElementById('cf-email').value=c.email||'';document.getElementById('cf-addr').value=c.address||'';document.getElementById('cf-blood').value=c.bloodGroup||'';document.getElementById('cf-dob').value=c.dob||'';document.getElementById('cf-notes').value=c.notes||''}}
+  openModal('modal-cust');
+}
+function saveCust(){
+  const name=document.getElementById('cf-name').value.trim(),phone=document.getElementById('cf-phone').value.trim();
+  if(!name){toast('Name required','error');return}if(!phone){toast('Phone required','error');return}
+  const d={name,phone,email:document.getElementById('cf-email').value.trim(),address:document.getElementById('cf-addr').value.trim(),bloodGroup:document.getElementById('cf-blood').value,dob:document.getElementById('cf-dob').value,notes:document.getElementById('cf-notes').value.trim()};
+  if(custEditId){DB.Cust.upd(custEditId,d);toast('Updated')}else{DB.Cust.add(d);toast('Customer added')}
+  closeModal('modal-cust');renderCustomers();
+}
+function delCust(id){const c=DB.Cust.get(id);if(confirm(`Delete "${c?.name}"?`)){DB.Cust.del(id);toast('Deleted','warning');renderCustomers()}}
+function viewCust(id){
+  const c=DB.Cust.get(id);if(!c)return;
+  const sales=DB.Sales.byCust(id),spent=sales.reduce((s,x)=>s+(x.total||0),0);
+  document.getElementById('cust-profile-content').innerHTML=`
+    <div class="flex items-center gap-4 mb-5"><div class="w-16 h-16 bg-brand-500/20 rounded-2xl flex items-center justify-center font-syne font-bold text-2xl text-brand-400">${c.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase()}</div><div><h2 class="font-syne font-bold text-white text-xl">${c.name}</h2><div class="text-white/50 text-sm">${c.phone||''} ${c.email?'· '+c.email:''}</div>${c.bloodGroup?`<span class="badge badge-red mt-1">${c.bloodGroup}</span>`:''}</div></div>
+    <div class="grid grid-cols-3 gap-3 mb-4"><div class="bg-white/4 rounded-xl p-3 text-center"><div class="text-xl font-bold text-brand-400">${sales.length}</div><div class="text-xs text-white/40">Purchases</div></div><div class="bg-white/4 rounded-xl p-3 text-center"><div class="text-sm font-bold text-white">${fc(spent)}</div><div class="text-xs text-white/40">Total Spent</div></div><div class="bg-white/4 rounded-xl p-3 text-center"><div class="text-xl font-bold text-yellow-400">⭐${c.loyaltyPoints||0}</div><div class="text-xs text-white/40">Points</div></div></div>
+    ${c.address?`<div class="bg-white/4 rounded-xl p-3 mb-3"><div class="text-xs text-white/40 mb-1">Address</div><div class="text-sm text-white">${c.address}</div></div>`:''}
+    ${c.notes?`<div class="bg-yellow-500/8 border border-yellow-500/15 rounded-xl p-3 mb-3"><div class="text-xs text-yellow-400 mb-1">Medical Notes</div><div class="text-sm text-white/80">${c.notes}</div></div>`:''}
+    ${sales.length?`<h4 class="font-syne font-bold text-white mb-2">Recent Purchases</h4><div class="space-y-2">${sales.slice(-5).reverse().map(s=>`<div class="flex justify-between items-center bg-white/4 rounded-xl p-3"><div><div class="text-sm text-white">${s.items?.map(i=>i.name).join(', ').slice(0,35)||'Sale'}</div><div class="text-xs text-white/40">${fd(s.createdAt)}</div></div><div class="text-brand-400 font-medium">${fc(s.total)}</div></div>`).join('')}</div>`:''}`;
+  openModal('modal-cust-profile');
+}
+
+// ══════════════════════════════════════
+// SUPPLIERS
+// ══════════════════════════════════════
+let supEditId=null;
+function renderSuppliers(){
+  const q=document.getElementById('sup-search')?.value.toLowerCase()||'';
+  let sups=DB.Sup.getAll();
+  if(q)sups=sups.filter(s=>s.name?.toLowerCase().includes(q)||s.contact?.includes(q));
+  const tbody=document.getElementById('sup-table');
+  tbody.innerHTML=sups.length?sups.map(s=>`<tr>
+    <td><div class="font-medium text-white">${s.name}</div>${s.address?`<div class="text-xs text-white/40">${s.address}</div>`:''}</td>
+    <td class="text-white/70">${s.contact||'—'}</td>
+    <td class="text-white/70">${s.email||'—'}</td>
+    <td>${'⭐'.repeat(Math.min(s.rating||0,5))}<span class="text-xs text-white/40 ml-1">${s.rating||0}/5</span></td>
+    <td>${s.pendingAmount>0?`<span class="badge badge-red">${fc(s.pendingAmount)}</span>`:`<span class="badge badge-green">Cleared</span>`}</td>
+    <td><div class="flex gap-2">
+      <button onclick="openSupModal('${s.id}')" class="p-1.5 rounded-lg bg-brand-500/10 text-brand-400 hover:bg-brand-500/20">✏️</button>
+      <button onclick="genPO('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 text-xs">PO</button>
+      <button onclick="delSup('${s.id}')" class="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20">🗑</button>
+    </div></td>
+  </tr>`).join(''):`<tr><td colspan="6" class="text-center py-12 text-white/30">No suppliers yet</td></tr>`;
+}
+function openSupModal(id=null){
+  supEditId=id;
+  document.getElementById('sup-modal-title').textContent=id?'Edit Supplier':'Add Supplier';
+  ['name','contact','email','addr','rating','pending','notes'].forEach(f=>{const e=document.getElementById('sf-'+f);if(e)e.value=''});
+  if(id){const s=DB.Sup.get(id);if(s){document.getElementById('sf-name').value=s.name||'';document.getElementById('sf-contact').value=s.contact||'';document.getElementById('sf-email').value=s.email||'';document.getElementById('sf-addr').value=s.address||'';document.getElementById('sf-rating').value=s.rating||5;document.getElementById('sf-pending').value=s.pendingAmount||0;document.getElementById('sf-notes').value=s.notes||''}}
+  openModal('modal-sup');
+}
+function saveSup(){
+  const name=document.getElementById('sf-name').value.trim(),contact=document.getElementById('sf-contact').value.trim();
+  if(!name){toast('Name required','error');return}if(!contact){toast('Contact required','error');return}
+  const d={name,contact,email:document.getElementById('sf-email').value.trim(),address:document.getElementById('sf-addr').value.trim(),rating:parseInt(document.getElementById('sf-rating').value)||5,pendingAmount:parseFloat(document.getElementById('sf-pending').value)||0,notes:document.getElementById('sf-notes').value.trim()};
+  if(supEditId){DB.Sup.upd(supEditId,d);toast('Updated')}else{DB.Sup.add(d);toast('Supplier added')}
+  closeModal('modal-sup');renderSuppliers();
+}
+function delSup(id){const s=DB.Sup.get(id);if(confirm(`Delete "${s?.name}"?`)){DB.Sup.del(id);toast('Deleted','warning');renderSuppliers()}}
+function genPO(id){
+  const s=DB.Sup.get(id),low=DB.Med.lowStock();
+  if(!low.length){toast('No low stock items','warning');return}
+  const txt=`PURCHASE ORDER\nSupplier: ${s.name}\nDate: ${new Date().toLocaleDateString()}\n\nItems:\n${low.map(m=>`- ${m.name}: Need ${Math.max(0,(m.minStock*3||30)-m.stock)} units`).join('\n')}\n\nGenerated by PharmaPlus`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=`PO_${s.name.replace(/ /g,'_')}_${Date.now()}.txt`;a.click();toast('PO downloaded');
+}
+
+// ══════════════════════════════════════
+// REPORTS
+// ══════════════════════════════════════
+let repCharts={};
+function renderReports(){
+  const sales=DB.Sales.getAll();
+  const totalRev=sales.reduce((s,x)=>s+(x.total||0),0);
+  const totalCost=sales.reduce((s,x)=>s+(x.items||[]).reduce((ss,i)=>{const m=DB.Med.get(i.medicineId);return ss+(m?.costPrice||0)*i.qty},0),0);
+  document.getElementById('rep-kpis').innerHTML=[
+    {l:'Total Revenue',v:fc(totalRev),i:'💰'},
+    {l:'Est. Profit',v:fc(totalRev-totalCost),i:'📈'},
+    {l:'Transactions',v:sales.length,i:'🧾'},
+    {l:'Avg Sale',v:fc(sales.length?totalRev/sales.length:0),i:'📊'}
+  ].map(k=>`<div class="stat-card"><div class="text-2xl mb-2">${k.i}</div><div class="text-2xl font-syne font-bold text-white mb-1">${k.v}</div><div class="text-sm text-white/40">${k.l}</div></div>`).join('');
+  // Trend chart
+  const data=DB.Sales.last30();
+  if(repCharts.trend)repCharts.trend.destroy();
+  repCharts.trend=new Chart(document.getElementById('rep-trend').getContext('2d'),{type:'bar',data:{labels:data.map(d=>d.label),datasets:[{label:'Sales',data:data.map(d=>d.total),backgroundColor:'rgba(26,179,122,0.5)',borderColor:'#1ab37a',borderWidth:1,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#111a15',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,titleColor:'rgba(255,255,255,0.5)',bodyColor:'#fff',callbacks:{label:c=>' '+fc(c.parsed.y)}}},scales:{x:{grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'rgba(255,255,255,0.3)',font:{size:9},maxTicksLimit:10}},y:{grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'rgba(255,255,255,0.3)',font:{size:10},callback:v=>'৳'+v}}}}});
+  // Payment chart
+  const methods={};sales.forEach(s=>{methods[s.paymentMethod||'cash']=(methods[s.paymentMethod||'cash']||0)+(s.total||0)});
+  const labs=Object.keys(methods),vals=labs.map(l=>methods[l]);
+  if(repCharts.pay)repCharts.pay.destroy();
+  repCharts.pay=new Chart(document.getElementById('rep-payment').getContext('2d'),{type:'doughnut',data:{labels:labs,datasets:[{data:vals,backgroundColor:['#1ab37a','#3b82f6','#8b5cf6','#f59e0b','#ec4899'],borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'rgba(255,255,255,0.6)',font:{size:11},padding:12}},tooltip:{backgroundColor:'#111a15',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,bodyColor:'#fff',callbacks:{label:c=>`${c.label}: ${fc(c.parsed)}`}}}}});
+  // Top selling
+  const mm={};sales.forEach(s=>(s.items||[]).forEach(i=>{mm[i.medicineId]=mm[i.medicineId]||{name:i.name,qty:0,rev:0};mm[i.medicineId].qty+=i.qty;mm[i.medicineId].rev+=i.subtotal}));
+  const top=Object.values(mm).sort((a,b)=>b.rev-a.rev).slice(0,8);
+  document.getElementById('rep-top').innerHTML=top.length?top.map((m,i)=>`<div class="flex items-center justify-between py-2 border-b border-white/4 last:border-0"><div class="flex items-center gap-3"><span class="text-xs text-white/30 w-4">${i+1}</span><div><div class="text-sm text-white">${m.name}</div><div class="text-xs text-white/40">${m.qty} sold</div></div></div><span class="text-brand-400 font-medium text-sm">${fc(m.rev)}</span></div>`).join(''):'<div class="text-white/30 text-sm text-center py-6">No data</div>';
+  // Category
+  const cats={};sales.forEach(s=>(s.items||[]).forEach(i=>{const med=DB.Med.get(i.medicineId);const cat=med?.category||'Unknown';cats[cat]=(cats[cat]||0)+i.subtotal}));
+  const catArr=Object.entries(cats).sort((a,b)=>b[1]-a[1]),maxV=catArr[0]?.[1]||1;
+  document.getElementById('rep-cat').innerHTML=catArr.length?catArr.map(([cat,val])=>`<div class="flex items-center gap-3 py-1.5"><div class="w-24 text-xs text-white/60 truncate">${cat}</div><div class="flex-1 h-2 bg-white/5 rounded-full"><div class="bg-brand-500 h-full rounded-full" style="width:${(val/maxV)*100}%"></div></div><span class="text-xs text-brand-400 w-20 text-right">${fc(val)}</span></div>`).join(''):'<div class="text-white/30 text-sm text-center py-6">No data</div>';
+}
+function exportReport(){
+  const sales=DB.Sales.getAll();
+  const csv=['Invoice,Date,Customer,Items,Total,Payment',...sales.map(s=>{const c=s.customerId?DB.Cust.get(s.customerId):null;return[s.invoiceNo||s.id.slice(-8),fd(s.createdAt),c?.name||'Walk-in',s.items?.length||0,s.total,s.paymentMethod].join(',')})].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='report_'+new Date().toISOString().split('T')[0]+'.csv';a.click();toast('Exported');
+}
+
+// ══════════════════════════════════════
+// AI ASSISTANT
+// ══════════════════════════════════════
+let aiHistory=[],aiKey='';
+function renderAI(){
+  aiKey=localStorage.getItem('pp_ai_key')||'';
+  if(aiKey){showAiChat();if(!document.getElementById('ai-messages').children.length)aiAddMsg('assistant','👋 Hello! I\'m your **PharmaPlus AI Assistant**.\n\nI have access to your pharmacy data — ask me about drug interactions, low stock, sales insights, or anything related to your pharmacy!')}
+  else{document.getElementById('ai-setup').classList.remove('hidden');document.getElementById('ai-chat').classList.add('hidden')}
+}
+function saveAiKey(){
+  const k=document.getElementById('ai-key-input').value.trim();
+  if(!k.startsWith('sk-ant-')){toast('Invalid key format','error');return}
+  aiKey=k;localStorage.setItem('pp_ai_key',k);showAiChat();
+  aiAddMsg('assistant','✅ **Connected!** I\'m your AI pharmacy assistant. Ask me anything!');
+}
+function showAiChat(){document.getElementById('ai-setup').classList.add('hidden');document.getElementById('ai-chat').classList.remove('hidden')}
+function updateAiKey(){localStorage.removeItem('pp_ai_key');aiKey='';renderAI()}
+function clearAiChat(){aiHistory=[];document.getElementById('ai-messages').innerHTML='';aiAddMsg('assistant','Chat cleared! How can I help?')}
+function aiQuick(q){document.getElementById('ai-input').value=q;sendAI()}
+async function sendAI(){
+  const inp=document.getElementById('ai-input');
+  const msg=inp.value.trim();
+  if(!msg||!aiKey)return;
+  if(document.getElementById('ai-send-btn').disabled)return;
+  inp.value='';inp.style.height='48px';
+  aiAddMsg('user',msg);
+  aiHistory.push({role:'user',content:msg});
+  const btn=document.getElementById('ai-send-btn');
+  btn.disabled=true;btn.innerHTML='<div class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>';
+  const tid='t'+Date.now();
+  document.getElementById('ai-messages').insertAdjacentHTML('beforeend',`<div id="${tid}" class="flex gap-3"><div class="w-8 h-8 bg-dark-600 border border-white/10 rounded-full flex items-center justify-center text-sm flex-shrink-0">🤖</div><div class="bg-dark-700 border border-white/5 rounded-2xl rounded-tl-sm px-4 py-3"><div class="flex gap-1 items-center h-5"><div class="w-2 h-2 bg-brand-400 rounded-full animate-bounce"></div><div class="w-2 h-2 bg-brand-400 rounded-full animate-bounce" style="animation-delay:150ms"></div><div class="w-2 h-2 bg-brand-400 rounded-full animate-bounce" style="animation-delay:300ms"></div></div></div></div>`);
+  document.getElementById('ai-messages').scrollTop=9999;
+  const meds=DB.Med.getAll(),sales=DB.Sales.getAll(),low=DB.Med.lowStock(),exp=DB.Med.expiringSoon(30);
+  const sys=`You are an expert AI pharmacy assistant for PharmaPlus in Bangladesh. You have real-time access to this pharmacy's data.
+
+INVENTORY (${meds.length} medicines):
+${meds.map(m=>`- ${m.name} (${m.category}): ${m.stock} units, ৳${m.price}, Exp: ${m.expiryDate||'N/A'}`).join('\n')}
+
+LOW STOCK (${low.length}): ${low.map(m=>m.name+' ('+m.stock+')').join(', ')||'None'}
+EXPIRING 30d (${exp.length}): ${exp.map(m=>m.name).join(', ')||'None'}
+SALES: ${sales.length} total, ৳${sales.reduce((s,x)=>s+(x.total||0),0).toFixed(0)} revenue
+CUSTOMERS: ${DB.Cust.getAll().length} | SUPPLIERS: ${DB.Sup.getAll().length}
+
+Be concise, professional. Use markdown. Always advise consulting a pharmacist/doctor for medical advice.`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':aiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:800,system:sys,messages:aiHistory.slice(-10)})});
+    const d=await r.json();
+    document.getElementById(tid)?.remove();
+    if(d.error){aiAddMsg('assistant','❌ Error: '+(d.error.message||'Check your API key'))}
+    else{const rep=d.content?.[0]?.text||'No response';aiHistory.push({role:'assistant',content:rep});aiAddMsg('assistant',rep)}
+  }catch(e){document.getElementById(tid)?.remove();aiAddMsg('assistant','❌ Connection failed. Check internet and API key.')}
+  btn.disabled=false;btn.innerHTML='<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>';
+}
+function aiAddMsg(role,text){
+  const isUser=role==='user';
+  const fmt=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>').replace(/`(.*?)`/g,'<code>$1</code>').replace(/^- (.+)$/gm,'<div class="flex gap-2 my-0.5"><span class="text-brand-400">•</span><span>$1</span></div>').replace(/\n\n/g,'<br/><br/>').replace(/\n/g,'<br/>');
+  document.getElementById('ai-messages').insertAdjacentHTML('beforeend',`<div class="flex gap-3 ${isUser?'flex-row-reverse':''}"><div class="w-8 h-8 ${isUser?'bg-brand-500':'bg-dark-600 border border-white/10'} rounded-full flex items-center justify-center text-sm flex-shrink-0 font-bold">${isUser?'A':'🤖'}</div><div class="max-w-xl ${isUser?'items-end':'items-start'} flex flex-col"><div class="${isUser?'bg-brand-500/20 border-brand-500/30 rounded-tr-sm':'bg-dark-700 border-white/5 rounded-tl-sm'} border rounded-2xl px-4 py-3"><div class="text-sm text-white/90 leading-relaxed ai-bubble">${fmt}</div></div><div class="text-xs text-white/25 mt-1 ${isUser?'text-right':''}">${new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'})}</div></div></div>`);
+  document.getElementById('ai-messages').scrollTop=9999;
+}
+
+// ══════════════════════════════════════
+// SECURITY
+// ══════════════════════════════════════
+function renderSecurity(){
+  const logs=DB.getAll(DB.K.audit);
+  document.getElementById('audit-count').textContent=logs.length+' entries';
+  let total=0;for(let k in localStorage){if(k.startsWith('pp_'))total+=localStorage[k].length}
+  document.getElementById('storage-used').textContent=(total/1024).toFixed(1)+' KB';
+  renderAudit();
+}
+function renderAudit(){
+  const filter=document.getElementById('audit-filter')?.value||'';
+  let logs=DB.getAll(DB.K.audit).slice().reverse();
+  if(filter)logs=logs.filter(l=>l.action===filter);
+  const c={'INSERT':'badge-green','UPDATE':'badge-blue','DELETE':'badge-red','STOCK_ADJUST':'badge-yellow'};
+  document.getElementById('audit-table').innerHTML=logs.slice(0,100).map(l=>`<tr><td class="text-xs text-white/50">${new Date(l.timestamp).toLocaleString()}</td><td><span class="badge ${c[l.action]||'badge-purple'} text-xs">${l.action}</span></td><td class="text-xs text-white/60">${l.table||'—'}</td><td class="font-mono text-xs text-white/40">${(l.recordId||'—').toString().slice(0,25)}</td><td class="text-xs text-white/50">${l.user||'Admin'}</td></tr>`).join('')||`<tr><td colspan="5" class="text-center py-8 text-white/30">No records</td></tr>`;
+}
+function toggleSec(btn){btn.classList.toggle('active')}
+function changePass(){
+  const cur=document.getElementById('sec-cur-pass').value;
+  const newP=document.getElementById('sec-new-pass').value;
+  const conf=document.getElementById('sec-conf-pass').value;
+  if(cur!==(localStorage.getItem('pp_pass')||'admin123')){toast('Current password wrong','error');return}
+  if(newP.length<8){toast('Min 8 characters','error');return}
+  if(newP!==conf){toast('Passwords do not match','error');return}
+  localStorage.setItem('pp_pass',newP);
+  document.getElementById('sec-cur-pass').value='';document.getElementById('sec-new-pass').value='';document.getElementById('sec-conf-pass').value='';
+  toast('Password updated');
+}
+function doBackup(){
+  const bk={v:'1.0',ts:new Date().toISOString(),data:{medicines:DB.Med.getAll(),sales:DB.Sales.getAll(),customers:DB.Cust.getAll(),suppliers:DB.Sup.getAll()}};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(bk,null,2)],{type:'application/json'}));a.download='pharmaplus_backup_'+new Date().toISOString().split('T')[0]+'.json';a.click();toast('Backup downloaded');
+}
+function doRestore(inp){
+  const file=inp.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const bk=JSON.parse(e.target.result);
+      if(!bk.data)throw new Error('Invalid format');
+      if(!confirm('Restore? This replaces all current data!'))return;
+      if(bk.data.medicines)localStorage.setItem(DB.K.med,JSON.stringify(bk.data.medicines));
+      if(bk.data.sales)localStorage.setItem(DB.K.sales,JSON.stringify(bk.data.sales));
+      if(bk.data.customers)localStorage.setItem(DB.K.cust,JSON.stringify(bk.data.customers));
+      if(bk.data.suppliers)localStorage.setItem(DB.K.sup,JSON.stringify(bk.data.suppliers));
+      toast('Restored! Reloading...');setTimeout(()=>location.reload(),1500);
+    }catch(er){toast('Invalid backup: '+er.message,'error')}
+  };
+  r.readAsText(file);inp.value='';
+}
+function clearAllData(){
+  if(!confirm('DELETE ALL DATA? This cannot be undone!'))return;
+  if(prompt('Type DELETE to confirm:')!=='DELETE'){toast('Cancelled');return}
+  Object.values(DB.K).forEach(k=>localStorage.removeItem(k));
+  localStorage.removeItem('pp_seeded2');
+  toast('All data cleared','warning');setTimeout(()=>location.reload(),1500);
+}
+function exportAudit(){
+  const logs=DB.getAll(DB.K.audit);
+  const csv=['Timestamp,Action,Table,RecordID,User',...logs.map(l=>[new Date(l.timestamp).toLocaleString(),l.action,l.table,l.recordId||'—',l.user||'Admin'].join(','))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='audit_'+new Date().toISOString().split('T')[0]+'.csv';a.click();toast('Exported');
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+DB.seed();
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#sale-med-search')&&!e.target.closest('#sale-med-dd'))
+    document.getElementById('sale-med-dd')?.classList.add('hidden');
+});
+renderDashboard();
+</script>
+</body>
+</html>
